@@ -1,0 +1,65 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:frp_gui_client/app.dart';
+import 'package:frp_gui_client/data/datasources/local/hive_config_datasource.dart';
+import 'package:frp_gui_client/presentation/providers/config_provider.dart';
+import 'package:window_manager/window_manager.dart';
+
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+
+  // 初始化窗口管理器
+  await windowManager.ensureInitialized();
+
+  // 设置窗口选项
+  const windowOptions = WindowOptions(
+    size: Size(800, 800),
+    minimumSize: Size(600, 600),
+    center: true,
+    backgroundColor: Colors.transparent,
+    skipTaskbar: false,
+    titleBarStyle: TitleBarStyle.hidden,
+    title: 'FRP 客户端',
+  );
+
+  await windowManager.waitUntilReadyToShow(windowOptions, () async {
+    await windowManager.show();
+    await windowManager.focus();
+  });
+
+  try {
+    // 初始化 Hive
+    final datasource = HiveConfigDatasource();
+    await datasource.init();
+
+    runApp(
+      ProviderScope(
+        overrides: [
+          // 提供已初始化的数据源实例
+          configDatasourceProvider.overrideWithValue(datasource),
+        ],
+        child: const FrpGuiApp(),
+      ),
+    );
+  } catch (e, stack) {
+    // 初始化失败时显示错误
+    runApp(
+      MaterialApp(
+        home: Scaffold(
+          body: Center(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const Icon(Icons.error, size: 64, color: Colors.red),
+                const SizedBox(height: 16),
+                const Text('应用初始化失败'),
+                const SizedBox(height: 8),
+                Text('错误: $e'),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
