@@ -1,5 +1,7 @@
 #define MyAppName "FRP客户端"
-#define MyAppVersion "1.0.0"
+#ifndef MyAppVersion
+#define MyAppVersion "1.1.0"
+#endif
 #define MyAppPublisher "FRP客户端团队"
 #define MyAppExeName "frp_gui_client.exe"
 

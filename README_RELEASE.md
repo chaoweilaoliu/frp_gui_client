@@ -5,117 +5,60 @@
 在项目根目录运行：
 
 ```powershell
-.\build_release.ps1
+.\Build-Installer.ps1 -Version "1.1.0"
 ```
 
-或指定版本号：
+脚本自动完成：
 
-```powershell
-.\build_release.ps1 -Version "1.0.1"
-```
-
-## 发布流程
-
-脚本会自动完成以下步骤：
-
-1. 清理旧构建文件
-2. 构建 Flutter Release 版本
-3. 复制所有必要文件（包括 frpc.exe）
-4. 创建快捷方式安装脚本
-5. 创建 7-Zip SFX 配置
-6. 打包成自解压 exe
-7. 生成 SHA256 校验文件
+1. `flutter build windows --release` 构建 Release
+2. 把 `assets\frpc\windows\frpc.exe` 复制进构建目录（安装包内自带 frpc）
+3. 调用 Inno Setup（`ISCC.exe`）编译 `installer.iss`，生成安装包
+4. 生成 SHA256 校验文件
 
 ## 输出文件
 
-发布完成后，在 `release` 目录下会生成：
+`release/` 目录下：
 
-- `FRP客户端_v1.0.0_Setup.exe` - 自解压安装包
-- `FRP客户端_v1.0.0_Setup.exe.sha256` - SHA256 校验文件
+- `FRP客户端_v<版本>_安装包.exe` — Inno Setup 安装包
+- `FRP客户端_v<版本>_安装包.exe.sha256` — 校验文件
+
+（`FRP客户端_v<版本>_安装包.zip` 为安装包 exe 的 zip 副本，按需生成。）
 
 ## 用户安装流程
 
-1. 下载 `FRP客户端_v1.0.0_Setup.exe`
-2. 双击运行
-3. 点击"确定"开始安装
-4. 程序自动解压到 `%LOCALAPPDATA%\FRP客户端`
-5. 自动创建桌面和开始菜单快捷方式
-6. 双击快捷方式即可运行
+1. 下载 `FRP客户端_v<版本>_安装包.exe`
+2. 双击运行安装向导（不需要管理员权限）
+3. 安装到 `%LOCALAPPDATA%\FRP_Client`，可选创建桌面快捷方式
+4. 从桌面或开始菜单快捷方式启动
 
-## 安装位置
+升级：直接运行新版本安装包覆盖安装，配置数据保留。
 
-- 程序目录：`C:\Users\<用户名>\AppData\Local\FRP客户端`
-- 配置数据：`C:\Users\<用户名>\AppData\Local\FRP客户端`（由 Hive 管理）
-- 桌面快捷方式：`C:\Users\<用户名>\Desktop\FRP客户端.lnk`
-- 开始菜单：`C:\Users\<用户名>\AppData\Roaming\Microsoft\Windows\Start Menu\Programs\FRP客户端.lnk`
-
-## 卸载方法
-
-1. 删除程序目录：`%LOCALAPPDATA%\FRP客户端`
-2. 删除桌面快捷方式
-3. 删除开始菜单快捷方式
-
-## 技术细节
-
-### 自解压配置
-
-- 使用 7-Zip SFX 模块（7z.sfx）
-- 安装到 `%LOCALAPPDATA%` 避免需要管理员权限
-- 解压后自动执行 PowerShell 脚本创建快捷方式
-
-### 文件结构
-
-```
-FRP客户端/
-├── frp_gui_client.exe          # 主程序
-├── flutter_windows.dll         # Flutter 运行时
-├── data/                       # 资源文件
-│   └── flutter_assets/
-│       └── assets/
-│           └── frpc/
-│               └── windows/
-│                   └── frpc.exe
-└── install.ps1                 # 快捷方式创建脚本
-```
+卸载：开始菜单 → FRP客户端 → 卸载FRP客户端（或控制面板）。卸载不删除用户数据，彻底清理见用户手册"数据存在哪里"。
 
 ## 版本管理
 
-版本号遵循 Semantic Versioning：
+版本号遵循 Semantic Versioning，发布时需要同步修改三处：
 
-- 主版本号：重大架构变更
-- 次版本号：新功能
-- 修订号：Bug 修复
+| 位置 | 说明 |
+|------|------|
+| `pubspec.yaml` | `version: X.Y.Z+N`（应用内版本） |
+| `installer.iss` | `#define MyAppVersion`（安装包默认值，脚本 `-Version` 参数会覆盖） |
+| `CHANGELOG.md` | 新版本条目 |
+
+`Build-Installer.ps1` 的 `-Version` 参数通过 `/DMyAppVersion` 传给 ISCC，优先于 iss 中的默认值。
 
 ## 发布检查清单
 
-发布前确认：
+- [ ] `flutter analyze` 0 问题
+- [ ] `flutter test` 全部通过
+- [ ] CHANGELOG.md 已更新
+- [ ] pubspec / installer.iss 版本号一致
+- [ ] 安装包安装→启动→连接→断开→退出 全流程手工验证
+- [ ] SHA256 校验文件已生成
 
-- [ ] 所有功能测试通过
-- [ ] 更新版本号（build_release.ps1 参数）
-- [ ] 更新 CHANGELOG.md
-- [ ] 测试自解压安装包
-- [ ] 验证快捷方式创建
-- [ ] 验证 frpc.exe 路径正确
-- [ ] 验证 SHA256 校验值
+## 技术细节
 
-## 常见问题
-
-### Q: 为什么不安装到 Program Files？
-A: 避免需要管理员权限，提升用户体验。
-
-### Q: 如何更新版本？
-A: 用户下载新版本安装包，会覆盖旧版本。配置数据保留。
-
-### Q: 支持静默安装吗？
-A: 当前版本需要用户确认。后续可以添加 `/S` 参数支持。
-
-### Q: 如何添加应用图标？
-A: 需要在 `windows/runner/Runner.rc` 中配置图标资源。
-
-## 后续优化
-
-- [ ] 添加应用图标
-- [ ] 支持静默安装参数
-- [ ] 添加卸载程序
-- [ ] 支持增量更新
-- [ ] 代码签名（需要证书）
+- 安装器：[Inno Setup 6](https://jrsoftware.org/isinfo.php)，脚本 `installer.iss`
+- 安装到 `%LOCALAPPDATA%` 避免管理员权限要求
+- LZMA2 最大压缩 + 固实压缩
+- frpc.exe 打进 `data\flutter_assets\assets\frpc\windows\`，应用首次连接时解出到应用支持目录运行

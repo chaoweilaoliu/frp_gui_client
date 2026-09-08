@@ -1,6 +1,6 @@
 # FRP Client Installer Builder
 param(
-    [string]$Version = "1.0.0"
+    [string]$Version = "1.1.0"
 )
 
 $ErrorActionPreference = "Stop"
@@ -18,13 +18,11 @@ $OutputDir = Join-Path $ProjectRoot "release"
 
 if (-not (Test-Path $ISCC)) {
     Write-Host "Error: Inno Setup not found at $ISCC" -ForegroundColor Red
-    pause
     exit 1
 }
 
 if (-not (Test-Path $ISSFile)) {
     Write-Host "Error: installer.iss not found" -ForegroundColor Red
-    pause
     exit 1
 }
 
@@ -34,7 +32,6 @@ flutter build windows --release
 if ($LASTEXITCODE -ne 0) {
     Write-Host "Error: Flutter build failed" -ForegroundColor Red
     Pop-Location
-    pause
     exit 1
 }
 Pop-Location
@@ -54,10 +51,9 @@ if (-not (Test-Path $OutputDir)) {
     New-Item -ItemType Directory -Path $OutputDir -Force | Out-Null
 }
 
-& $ISCC $ISSFile
+& $ISCC "/DMyAppVersion=$Version" $ISSFile
 if ($LASTEXITCODE -ne 0) {
     Write-Host "Error: Inno Setup compilation failed" -ForegroundColor Red
-    pause
     exit 1
 }
 
@@ -90,4 +86,3 @@ if (Test-Path $OutputExe -PathType Leaf) {
 }
 
 Write-Host ""
-pause
