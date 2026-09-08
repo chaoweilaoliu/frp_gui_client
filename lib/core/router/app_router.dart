@@ -18,10 +18,7 @@ Page<dynamic> _buildPageWithFadeTransition(
     key: state.pageKey,
     child: child,
     transitionsBuilder: (context, animation, secondaryAnimation, child) {
-      return FadeTransition(
-        opacity: animation,
-        child: child,
-      );
+      return FadeTransition(opacity: animation, child: child);
     },
     transitionDuration: const Duration(milliseconds: 200),
   );
@@ -35,11 +32,8 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: RouteConstants.home,
         name: 'home',
-        pageBuilder: (context, state) => _buildPageWithFadeTransition(
-          context,
-          state,
-          const HomeScreen(),
-        ),
+        pageBuilder: (context, state) =>
+            _buildPageWithFadeTransition(context, state, const HomeScreen()),
       ),
       GoRoute(
         path: RouteConstants.configuration,
@@ -53,11 +47,8 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: RouteConstants.logs,
         name: 'logs',
-        pageBuilder: (context, state) => _buildPageWithFadeTransition(
-          context,
-          state,
-          const LogsScreen(),
-        ),
+        pageBuilder: (context, state) =>
+            _buildPageWithFadeTransition(context, state, const LogsScreen()),
       ),
       GoRoute(
         path: RouteConstants.settings,
@@ -71,11 +62,8 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: RouteConstants.help,
         name: 'help',
-        pageBuilder: (context, state) => _buildPageWithFadeTransition(
-          context,
-          state,
-          const HelpScreen(),
-        ),
+        pageBuilder: (context, state) =>
+            _buildPageWithFadeTransition(context, state, const HelpScreen()),
       ),
     ],
     errorBuilder: (context, state) {

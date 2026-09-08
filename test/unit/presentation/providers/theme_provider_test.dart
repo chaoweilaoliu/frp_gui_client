@@ -15,25 +15,25 @@ void main() {
       expect(themeMode, ThemeMode.system);
     });
 
-    test('should update theme mode when setThemeMode is called', () async {
+    test('should update theme mode when setThemeMode is called', () {
       final container = ProviderContainer();
       addTearDown(container.dispose);
 
       final notifier = container.read(themeModeProvider.notifier);
 
-      await notifier.setThemeMode(ThemeMode.light);
+      notifier.setThemeMode(ThemeMode.light);
       expect(container.read(themeModeProvider), ThemeMode.light);
 
-      await notifier.setThemeMode(ThemeMode.dark);
+      notifier.setThemeMode(ThemeMode.dark);
       expect(container.read(themeModeProvider), ThemeMode.dark);
 
-      await notifier.setThemeMode(ThemeMode.system);
+      notifier.setThemeMode(ThemeMode.system);
       expect(container.read(themeModeProvider), ThemeMode.system);
     });
 
     test(
       'Property 3: Theme mode round trip - setting and getting should preserve value',
-      () async {
+      () {
         final testCases = [ThemeMode.light, ThemeMode.dark, ThemeMode.system];
 
         for (final themeMode in testCases) {
@@ -43,7 +43,7 @@ void main() {
           final notifier = container.read(themeModeProvider.notifier);
 
           // Set theme mode
-          await notifier.setThemeMode(themeMode);
+          notifier.setThemeMode(themeMode);
 
           // Verify it was set correctly
           final retrievedMode = container.read(themeModeProvider);
@@ -58,7 +58,7 @@ void main() {
       tags: ['property-test'],
     );
 
-    test('should handle errors gracefully during setThemeMode', () async {
+    test('should handle errors gracefully during setThemeMode', () {
       final container = ProviderContainer();
       addTearDown(container.dispose);
 
@@ -66,14 +66,14 @@ void main() {
       final initialMode = container.read(themeModeProvider);
 
       // Even if persistence fails, the state should still update
-      await notifier.setThemeMode(ThemeMode.dark);
+      notifier.setThemeMode(ThemeMode.dark);
       expect(container.read(themeModeProvider), ThemeMode.dark);
 
       // State should remain consistent
       expect(container.read(themeModeProvider), isNot(initialMode));
     });
 
-    test('should notify listeners when theme mode changes', () async {
+    test('should notify listeners when theme mode changes', () {
       final container = ProviderContainer();
       addTearDown(container.dispose);
 
@@ -84,8 +84,8 @@ void main() {
         listener.add(next);
       });
 
-      await notifier.setThemeMode(ThemeMode.light);
-      await notifier.setThemeMode(ThemeMode.dark);
+      notifier.setThemeMode(ThemeMode.light);
+      notifier.setThemeMode(ThemeMode.dark);
 
       expect(listener, [ThemeMode.light, ThemeMode.dark]);
     });

@@ -16,12 +16,14 @@ class LogRepositoryImpl implements LogRepository {
   LogRepositoryImpl({required ProcessRepository processRepository})
     : _processRepository = processRepository {
     // 添加初始日志
-    _addLog(LogEntry(
-      timestamp: DateTime.now(),
-      level: LogLevel.info,
-      message: '[SYSTEM] 日志系统已就绪',
-    ));
-    
+    _addLog(
+      LogEntry(
+        timestamp: DateTime.now(),
+        level: LogLevel.info,
+        message: '[SYSTEM] 日志系统已就绪',
+      ),
+    );
+
     _startListening();
   }
 

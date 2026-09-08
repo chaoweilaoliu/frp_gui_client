@@ -7,7 +7,6 @@ import 'package:frp_gui_client/domain/entities/frp_config.dart';
 import 'package:frp_gui_client/domain/entities/proxy_config.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:frp_gui_client/core/utils/toml_converter.dart';
-import 'package:toml/toml.dart';
 import 'dart:io';
 
 /// Configuration screen - manage FRP configurations
@@ -260,15 +259,15 @@ class ConfigurationScreen extends ConsumerWidget {
       await file.writeAsString(tomlContent);
 
       if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('配置已导出到: $result')),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('配置已导出到: $result')));
       }
     } catch (e) {
       if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('导出失败: $e')),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('导出失败: $e')));
       }
     }
   }
@@ -294,9 +293,9 @@ class ConfigurationScreen extends ConsumerWidget {
       final validationError = TomlConverter.validateToml(content);
       if (validationError != null) {
         if (context.mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('配置文件无效: $validationError')),
-          );
+          ScaffoldMessenger.of(
+            context,
+          ).showSnackBar(SnackBar(content: Text('配置文件无效: $validationError')));
         }
         return;
       }
@@ -318,21 +317,22 @@ class ConfigurationScreen extends ConsumerWidget {
                 children: [
                   Text('配置名称: ${config.name}'),
                   Text('服务器: ${config.serverAddr}:${config.serverPort}'),
-                  if (config.authToken != null)
-                    const Text('认证: Token'),
+                  if (config.authToken != null) const Text('认证: Token'),
                   const SizedBox(height: 8),
                   Text('代理数量: ${config.proxies.length}'),
                   if (config.proxies.isNotEmpty) ...[
                     const SizedBox(height: 8),
                     const Text('代理列表:'),
-                    ...config.proxies.map((proxy) => Padding(
-                      padding: const EdgeInsets.only(left: 16, top: 4),
-                      child: Text(
-                        '- ${proxy.name} (${proxy.type.toString().split('.').last.toUpperCase()}): '
-                        '${proxy.localIp}:${proxy.localPort} -> ${proxy.remotePort ?? "N/A"}',
-                        style: const TextStyle(fontSize: 12),
+                    ...config.proxies.map(
+                      (proxy) => Padding(
+                        padding: const EdgeInsets.only(left: 16, top: 4),
+                        child: Text(
+                          '- ${proxy.name} (${proxy.type.toString().split('.').last.toUpperCase()}): '
+                          '${proxy.localIp}:${proxy.localPort} -> ${proxy.remotePort ?? "N/A"}',
+                          style: const TextStyle(fontSize: 12),
+                        ),
                       ),
-                    )),
+                    ),
                   ],
                 ],
               ),
@@ -356,94 +356,34 @@ class ConfigurationScreen extends ConsumerWidget {
             await actions.addConfig(config);
 
             if (context.mounted) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text('配置"${config.name}"已导入')),
-              );
+              ScaffoldMessenger.of(
+                context,
+              ).showSnackBar(SnackBar(content: Text('配置"${config.name}"已导入')));
             }
           } catch (e) {
             if (context.mounted) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text('导入失败: $e')),
-              );
+              ScaffoldMessenger.of(
+                context,
+              ).showSnackBar(SnackBar(content: Text('导入失败: $e')));
             }
           }
         }
       }
     } catch (e) {
       if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('导入失败: $e')),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('导入失败: $e')));
       }
     }
   }
 
   /// 解析 TOML 文件为配置对象
   Future<FrpConfig> _parseTomlFile(String content, String filePath) async {
+    final fileName = filePath.split(Platform.pathSeparator).last;
+    final defaultName = fileName.replaceAll('.toml', '');
     try {
-      // 使用 toml 包解析
-      final document = TomlDocument.parse(content);
-      final data = document.toMap();
-
-      // 提取文件名作为默认配置名
-      final fileName = filePath.split(Platform.pathSeparator).last;
-      final defaultName = fileName.replaceAll('.toml', '');
-
-      // 解析服务器配置
-      final serverAddr = data['serverAddr'] as String? ?? '';
-      final serverPort = data['serverPort'] as int? ?? 7000;
-
-      // 解析认证信息
-      String? authToken;
-      if (data['auth'] is Map) {
-        final auth = data['auth'] as Map;
-        authToken = auth['token'] as String?;
-      }
-
-      // 解析代理列表
-      final proxies = <ProxyConfig>[];
-      if (data['proxies'] is List) {
-        final proxiesList = data['proxies'] as List;
-        for (final proxyData in proxiesList) {
-          if (proxyData is Map) {
-            final name = proxyData['name'] as String? ?? 'proxy';
-            final typeStr = proxyData['type'] as String? ?? 'tcp';
-            final type = ProxyTypeHelper.fromString(typeStr);
-            final localIp = proxyData['localIP'] as String? ?? 
-                           proxyData['localIp'] as String? ?? '127.0.0.1';
-            final localPort = proxyData['localPort'] as int? ?? 0;
-            final remotePort = proxyData['remotePort'] as int?;
-            
-            String? customDomain;
-            if (proxyData['customDomains'] is List) {
-              final domains = proxyData['customDomains'] as List;
-              if (domains.isNotEmpty) {
-                customDomain = domains.first as String?;
-              }
-            }
-            
-            final subdomain = proxyData['subdomain'] as String?;
-
-            proxies.add(ProxyConfig.create(
-              name: name,
-              type: type,
-              localIp: localIp,
-              localPort: localPort,
-              remotePort: remotePort,
-              customDomain: customDomain,
-              subdomain: subdomain,
-            ));
-          }
-        }
-      }
-
-      return FrpConfig.create(
-        name: defaultName,
-        serverAddr: serverAddr,
-        serverPort: serverPort,
-        authToken: authToken,
-        proxies: proxies,
-      );
+      return TomlConverter.tomlToConfig(content, name: defaultName);
     } catch (e) {
       throw Exception('解析 TOML 文件失败: $e');
     }
@@ -507,10 +447,7 @@ class _ConfigEditDialogState extends State<_ConfigEditDialog> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  '服务器配置',
-                  style: Theme.of(context).textTheme.titleMedium,
-                ),
+                Text('服务器配置', style: Theme.of(context).textTheme.titleMedium),
                 const SizedBox(height: 12),
                 TextFormField(
                   controller: _nameController,
@@ -611,7 +548,11 @@ class _ConfigEditDialogState extends State<_ConfigEditDialog> {
                   ..._proxies.asMap().entries.map((entry) {
                     final index = entry.key;
                     final proxy = entry.value;
-                    final typeStr = proxy.type.toString().split('.').last.toUpperCase();
+                    final typeStr = proxy.type
+                        .toString()
+                        .split('.')
+                        .last
+                        .toUpperCase();
                     return Card(
                       margin: const EdgeInsets.only(bottom: 8),
                       child: ListTile(
@@ -772,8 +713,8 @@ class _ProxyEditDialogState extends State<_ProxyEditDialog> {
 
   @override
   Widget build(BuildContext context) {
-    final isHttpType = _selectedType == ProxyType.http || 
-                       _selectedType == ProxyType.https;
+    final isHttpType =
+        _selectedType == ProxyType.http || _selectedType == ProxyType.https;
 
     return AlertDialog(
       title: Text(widget.proxy == null ? '添加代理' : '编辑代理'),
@@ -800,16 +741,15 @@ class _ProxyEditDialogState extends State<_ProxyEditDialog> {
                 ),
                 const SizedBox(height: 16),
                 DropdownButtonFormField<ProxyType>(
-                  value: _selectedType,
-                  decoration: const InputDecoration(
-                    labelText: '代理类型',
-                  ),
+                  initialValue: _selectedType,
+                  decoration: const InputDecoration(labelText: '代理类型'),
                   items: ProxyType.values.map((type) {
-                    final typeStr = type.toString().split('.').last.toUpperCase();
-                    return DropdownMenuItem(
-                      value: type,
-                      child: Text(typeStr),
-                    );
+                    final typeStr = type
+                        .toString()
+                        .split('.')
+                        .last
+                        .toUpperCase();
+                    return DropdownMenuItem(value: type, child: Text(typeStr));
                   }).toList(),
                   onChanged: (value) {
                     if (value != null) {

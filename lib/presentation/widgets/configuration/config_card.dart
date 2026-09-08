@@ -34,10 +34,7 @@ class ConfigCard extends StatelessWidget {
           decoration: config.isActive
               ? BoxDecoration(
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(
-                    color: colorScheme.primary,
-                    width: 2,
-                  ),
+                  border: Border.all(color: colorScheme.primary, width: 2),
                 )
               : null,
           child: Padding(
@@ -98,8 +95,11 @@ class ConfigCard extends StatelessWidget {
                           value: 'edit',
                           child: Row(
                             children: [
-                              Icon(Icons.edit,
-                                  size: 20, color: Color(0xFF2196F3)),
+                              Icon(
+                                Icons.edit,
+                                size: 20,
+                                color: Color(0xFF2196F3),
+                              ),
                               SizedBox(width: 8),
                               Text('编辑'),
                             ],
@@ -109,8 +109,11 @@ class ConfigCard extends StatelessWidget {
                           value: 'export',
                           child: Row(
                             children: [
-                              Icon(Icons.file_download,
-                                  size: 20, color: Color(0xFF4CAF50)),
+                              Icon(
+                                Icons.file_download,
+                                size: 20,
+                                color: Color(0xFF4CAF50),
+                              ),
                               SizedBox(width: 8),
                               Text('导出'),
                             ],
@@ -120,11 +123,16 @@ class ConfigCard extends StatelessWidget {
                           value: 'delete',
                           child: Row(
                             children: [
-                              Icon(Icons.delete,
-                                  size: 20, color: Color(0xFFF44336)),
+                              Icon(
+                                Icons.delete,
+                                size: 20,
+                                color: Color(0xFFF44336),
+                              ),
                               SizedBox(width: 8),
-                              Text('删除',
-                                  style: TextStyle(color: Color(0xFFF44336))),
+                              Text(
+                                '删除',
+                                style: TextStyle(color: Color(0xFFF44336)),
+                              ),
                             ],
                           ),
                         ),
@@ -175,8 +183,11 @@ class ConfigCard extends StatelessWidget {
                     spacing: 8,
                     runSpacing: 4,
                     children: config.proxies.take(3).map((proxy) {
-                      final typeStr =
-                          proxy.type.toString().split('.').last.toUpperCase();
+                      final typeStr = proxy.type
+                          .toString()
+                          .split('.')
+                          .last
+                          .toUpperCase();
                       return Chip(
                         label: Text(
                           '${proxy.name} ($typeStr)',
@@ -206,7 +217,7 @@ class ConfigCard extends StatelessWidget {
                       vertical: 4,
                     ),
                     decoration: BoxDecoration(
-                      color: Colors.green.withOpacity(0.1),
+                      color: Colors.green.withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(4),
                     ),
                     child: Text(

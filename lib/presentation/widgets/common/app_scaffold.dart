@@ -35,7 +35,9 @@ class AppScaffold extends StatelessWidget {
                               padding: const EdgeInsets.all(24.0),
                               child: Text(
                                 title,
-                                style: Theme.of(context).textTheme.headlineMedium,
+                                style: Theme.of(
+                                  context,
+                                ).textTheme.headlineMedium,
                               ),
                             ),
                             Expanded(child: body),

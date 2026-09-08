@@ -13,9 +13,9 @@ class HelpScreen extends StatelessWidget {
         children: [
           Text(
             '使用帮助',
-            style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                  fontWeight: FontWeight.bold,
-                ),
+            style: Theme.of(
+              context,
+            ).textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 24),
           _buildSection(
@@ -28,7 +28,8 @@ class HelpScreen extends StatelessWidget {
             context,
             icon: Icons.settings_outlined,
             title: '配置管理',
-            content: '管理 FRP 配置文件。\n\n'
+            content:
+                '管理 FRP 配置文件。\n\n'
                 '• 添加配置：点击右上角"+"按钮\n'
                 '• 编辑配置：点击配置卡片的编辑按钮\n'
                 '• 删除配置：点击配置卡片的删除按钮\n'
@@ -38,7 +39,8 @@ class HelpScreen extends StatelessWidget {
             context,
             icon: Icons.article_outlined,
             title: '日志',
-            content: '查看 FRP 连接日志。\n\n'
+            content:
+                '查看 FRP 连接日志。\n\n'
                 '• 实时显示连接状态和错误信息\n'
                 '• 支持日志级别过滤\n'
                 '• 可以清空或导出日志',
@@ -47,7 +49,8 @@ class HelpScreen extends StatelessWidget {
             context,
             icon: Icons.settings,
             title: '设置',
-            content: '配置应用程序选项。\n\n'
+            content:
+                '配置应用程序选项。\n\n'
                 '• 主题切换：浅色/深色模式\n'
                 '• 开机自启动\n'
                 '• 系统托盘设置\n'
@@ -69,9 +72,8 @@ class HelpScreen extends StatelessWidget {
                       const SizedBox(width: 8),
                       Text(
                         '快速开始',
-                        style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                              fontWeight: FontWeight.bold,
-                            ),
+                        style: Theme.of(context).textTheme.titleMedium
+                            ?.copyWith(fontWeight: FontWeight.bold),
                       ),
                     ],
                   ),
@@ -107,24 +109,18 @@ class HelpScreen extends StatelessWidget {
           children: [
             Row(
               children: [
-                Icon(
-                  icon,
-                  color: Theme.of(context).colorScheme.primary,
-                ),
+                Icon(icon, color: Theme.of(context).colorScheme.primary),
                 const SizedBox(width: 8),
                 Text(
                   title,
                   style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.bold,
-                      ),
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
               ],
             ),
             const SizedBox(height: 12),
-            Text(
-              content,
-              style: Theme.of(context).textTheme.bodyMedium,
-            ),
+            Text(content, style: Theme.of(context).textTheme.bodyMedium),
           ],
         ),
       ),

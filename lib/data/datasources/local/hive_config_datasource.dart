@@ -14,8 +14,14 @@ class HiveConfigDatasource {
   Box<String>? _box;
 
   /// 初始化 Hive
-  Future<void> init() async {
-    await Hive.initFlutter();
+  ///
+  /// [directory] 可选的存储目录；不提供时使用平台默认目录（测试中可传入临时目录）
+  Future<void> init({String? directory}) async {
+    if (directory != null) {
+      Hive.init(directory);
+    } else {
+      await Hive.initFlutter();
+    }
 
     // 打开 box（存储 JSON 字符串）
     _box = await Hive.openBox<String>(_boxName);
@@ -29,14 +35,14 @@ class HiveConfigDatasource {
     final configs = await getAllConfigs();
     if (configs.isEmpty) {
       const token = 'TokenTokenTokenToken';
-      
+
       final defaultConfig = FrpConfigModel(
         id: DateTime.now().millisecondsSinceEpoch.toString(),
         name: '示例服务器',
         serverAddr: '127.0.0.1',
         serverPort: 7000,
         authToken: token,
-        proxies: [
+        proxies: const [
           ProxyConfigModel(
             name: 'ssh-tunnel',
             type: ProxyType.tcp,
@@ -142,10 +148,10 @@ class HiveConfigDatasource {
   /// 监听配置变化
   Stream<List<FrpConfigModel>> watchConfigs() async* {
     final box = _ensureBox;
-    
+
     // 立即发出当前配置列表
     yield await getAllConfigs();
-    
+
     // 然后监听变化
     await for (final _ in box.watch()) {
       yield await getAllConfigs();

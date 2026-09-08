@@ -152,13 +152,13 @@ class _LogsScreenState extends ConsumerState<LogsScreen> {
           IconButton(
             icon: const Icon(Icons.delete_outline),
             tooltip: '清空日志',
-            onPressed: () => _handleClearLogs(context),
+            onPressed: _handleClearLogs,
           ),
           // 导出按钮
           IconButton(
             icon: const Icon(Icons.download),
             tooltip: '导出日志',
-            onPressed: () => _handleExportLogs(context),
+            onPressed: _handleExportLogs,
           ),
         ],
       ),
@@ -185,7 +185,7 @@ class _LogsScreenState extends ConsumerState<LogsScreen> {
         }
         ref.read(logLevelFilterProvider.notifier).state = newFilter;
       },
-      selectedColor: color.withOpacity(0.3),
+      selectedColor: color.withValues(alpha: 0.3),
       checkmarkColor: color,
     );
   }
@@ -214,7 +214,7 @@ class _LogsScreenState extends ConsumerState<LogsScreen> {
     );
   }
 
-  Future<void> _handleClearLogs(BuildContext context) async {
+  Future<void> _handleClearLogs() async {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
@@ -256,7 +256,7 @@ class _LogsScreenState extends ConsumerState<LogsScreen> {
     }
   }
 
-  Future<void> _handleExportLogs(BuildContext context) async {
+  Future<void> _handleExportLogs() async {
     try {
       final now = DateTime.now();
       final fileName =

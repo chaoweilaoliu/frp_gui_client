@@ -9,7 +9,7 @@ class AppTheme {
   // 主色调 - 使用更鲜艳的蓝色
   static const Color _primaryColor = Color(0xFF2196F3);
   static const Color _secondaryColor = Color(0xFF00BCD4);
-  
+
   // 状态颜色
   static const Color _successColor = Color(0xFF4CAF50);
   static const Color _warningColor = Color(0xFFFF9800);
@@ -29,16 +29,14 @@ class AppTheme {
     return ThemeData(
       useMaterial3: true,
       colorScheme: colorScheme,
-      
+
       // 卡片主题
       cardTheme: CardThemeData(
         elevation: 2,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         color: Colors.white,
       ),
-      
+
       // 应用栏主题
       appBarTheme: AppBarTheme(
         elevation: 0,
@@ -46,18 +44,16 @@ class AppTheme {
         backgroundColor: colorScheme.surface,
         foregroundColor: colorScheme.onSurface,
       ),
-      
+
       // 按钮主题
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
           elevation: 2,
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(8),
-          ),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
         ),
       ),
-      
+
       // 输入框主题
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
@@ -72,25 +68,20 @@ class AppTheme {
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(8),
-          borderSide: BorderSide(color: _primaryColor, width: 2),
+          borderSide: const BorderSide(color: _primaryColor, width: 2),
         ),
       ),
-      
+
       // 芯片主题
       chipTheme: ChipThemeData(
         backgroundColor: colorScheme.primaryContainer,
         labelStyle: TextStyle(color: colorScheme.onPrimaryContainer),
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(8),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
       ),
-      
+
       // 分隔线主题
-      dividerTheme: DividerThemeData(
-        color: Colors.grey[200],
-        thickness: 1,
-      ),
+      dividerTheme: DividerThemeData(color: Colors.grey[200], thickness: 1),
     );
   }
 
@@ -107,16 +98,14 @@ class AppTheme {
     return ThemeData(
       useMaterial3: true,
       colorScheme: colorScheme,
-      
+
       // 卡片主题
       cardTheme: CardThemeData(
         elevation: 2,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         color: const Color(0xFF1E1E1E),
       ),
-      
+
       // 应用栏主题
       appBarTheme: AppBarTheme(
         elevation: 0,
@@ -124,18 +113,16 @@ class AppTheme {
         backgroundColor: colorScheme.surface,
         foregroundColor: colorScheme.onSurface,
       ),
-      
+
       // 按钮主题
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
           elevation: 2,
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(8),
-          ),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
         ),
       ),
-      
+
       // 输入框主题
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
@@ -150,20 +137,18 @@ class AppTheme {
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(8),
-          borderSide: BorderSide(color: _primaryColor, width: 2),
+          borderSide: const BorderSide(color: _primaryColor, width: 2),
         ),
       ),
-      
+
       // 芯片主题
       chipTheme: ChipThemeData(
         backgroundColor: colorScheme.primaryContainer,
         labelStyle: TextStyle(color: colorScheme.onPrimaryContainer),
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(8),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
       ),
-      
+
       // 分隔线主题
       dividerTheme: const DividerThemeData(
         color: Color(0xFF404040),

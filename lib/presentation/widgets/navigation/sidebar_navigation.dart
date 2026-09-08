@@ -19,14 +19,8 @@ class SidebarNavigation extends ConsumerWidget {
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
           colors: isDark
-              ? [
-                  const Color(0xFF1A237E),
-                  const Color(0xFF0D47A1),
-                ]
-              : [
-                  const Color(0xFF1976D2),
-                  const Color(0xFF2196F3),
-                ],
+              ? [const Color(0xFF1A237E), const Color(0xFF0D47A1)]
+              : [const Color(0xFF1976D2), const Color(0xFF2196F3)],
         ),
       ),
       child: NavigationRail(
@@ -36,13 +30,10 @@ class SidebarNavigation extends ConsumerWidget {
         },
         labelType: NavigationRailLabelType.all,
         backgroundColor: Colors.transparent,
-        indicatorColor: Colors.white.withOpacity(0.2),
-        selectedIconTheme: const IconThemeData(
-          color: Colors.white,
-          size: 28,
-        ),
+        indicatorColor: Colors.white.withValues(alpha: 0.2),
+        selectedIconTheme: const IconThemeData(color: Colors.white, size: 28),
         unselectedIconTheme: IconThemeData(
-          color: Colors.white.withOpacity(0.7),
+          color: Colors.white.withValues(alpha: 0.7),
           size: 24,
         ),
         selectedLabelTextStyle: const TextStyle(
@@ -50,7 +41,7 @@ class SidebarNavigation extends ConsumerWidget {
           fontWeight: FontWeight.bold,
         ),
         unselectedLabelTextStyle: TextStyle(
-          color: Colors.white.withOpacity(0.7),
+          color: Colors.white.withValues(alpha: 0.7),
         ),
         destinations: const [
           NavigationRailDestination(

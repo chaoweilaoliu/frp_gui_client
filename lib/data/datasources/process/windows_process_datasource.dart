@@ -50,32 +50,33 @@ class WindowsProcessDatasource {
       // 获取 frpc 路径
       final frpcPath = await _binaryManager.getFrpcPath();
       _outputController.add('[SYSTEM] frpc 路径: $frpcPath');
-      
+
       // 检查 frpc 文件是否存在
       final frpcFile = File(frpcPath);
-      if (!await frpcFile.exists()) {
+      if (!frpcFile.existsSync()) {
         throw Exception('frpc 文件不存在: $frpcPath');
       }
-      _outputController.add('[SYSTEM] frpc 文件存在，大小: ${await frpcFile.length()} 字节');
+      _outputController.add(
+        '[SYSTEM] frpc 文件存在，大小: ${frpcFile.lengthSync()} 字节',
+      );
 
       // 检查配置文件
       _outputController.add('[SYSTEM] 配置文件路径: $configPath');
       final configFile = File(configPath);
-      if (!await configFile.exists()) {
+      if (!configFile.existsSync()) {
         throw Exception('配置文件不存在: $configPath');
       }
-      
+
       final configContent = await configFile.readAsString();
       _outputController.add('[SYSTEM] 配置文件大小: ${configContent.length} 字节');
       _outputController.add('[SYSTEM] 配置内容:\n$configContent');
 
       // 启动进程
       _outputController.add('[SYSTEM] 执行命令: $frpcPath -c $configPath');
-      _process = await Process.start(
-        frpcPath,
-        ['-c', configPath],
-        mode: ProcessStartMode.normal,
-      );
+      _process = await Process.start(frpcPath, [
+        '-c',
+        configPath,
+      ], mode: ProcessStartMode.normal);
 
       _outputController.add('[SYSTEM] 进程已启动，PID: ${_process!.pid}');
 
@@ -83,44 +84,40 @@ class WindowsProcessDatasource {
       _process!.stdout
           .transform(utf8.decoder)
           .transform(const LineSplitter())
-          .listen(
-            (line) {
-              _outputController.add('[STDOUT] $line');
-            },
-            onError: (error) => _outputController.addError(error),
-          );
+          .listen((line) {
+            _outputController.add('[STDOUT] $line');
+          }, onError: (error) => _outputController.addError(error));
 
       // 监听错误输出
       _process!.stderr
           .transform(utf8.decoder)
           .transform(const LineSplitter())
-          .listen(
-            (line) {
-              _outputController.add('[STDERR] $line');
-            },
-            onError: (error) => _outputController.addError(error),
-          );
+          .listen((line) {
+            _outputController.add('[STDERR] $line');
+          }, onError: (error) => _outputController.addError(error));
 
       // 监听进程退出
-      unawaited(_process!.exitCode.then((exitCode) {
-        _outputController.add('[SYSTEM] 进程退出，退出码: $exitCode');
-        
-        // 检查是否是主动停止
-        if (_currentState == ProcessState.stopping) {
-          // 正常停止
-          _outputController.add('[SYSTEM] 进程正常停止');
-          _updateState(ProcessState.stopped);
-        } else if (_currentState == ProcessState.running) {
-          // 运行中异常退出
-          _outputController.add('[SYSTEM] 进程异常退出');
-          _updateState(ProcessState.error);
-        } else {
-          // 启动阶段退出（启动失败）
-          _outputController.add('[SYSTEM] 进程启动失败');
-          _updateState(ProcessState.error);
-        }
-        _process = null;
-      }));
+      unawaited(
+        _process!.exitCode.then((exitCode) {
+          _outputController.add('[SYSTEM] 进程退出，退出码: $exitCode');
+
+          // 检查是否是主动停止
+          if (_currentState == ProcessState.stopping) {
+            // 正常停止
+            _outputController.add('[SYSTEM] 进程正常停止');
+            _updateState(ProcessState.stopped);
+          } else if (_currentState == ProcessState.running) {
+            // 运行中异常退出
+            _outputController.add('[SYSTEM] 进程异常退出');
+            _updateState(ProcessState.error);
+          } else {
+            // 启动阶段退出（启动失败）
+            _outputController.add('[SYSTEM] 进程启动失败');
+            _updateState(ProcessState.error);
+          }
+          _process = null;
+        }),
+      );
 
       // 等待一小段时间确保进程启动
       await Future.delayed(const Duration(milliseconds: 500));

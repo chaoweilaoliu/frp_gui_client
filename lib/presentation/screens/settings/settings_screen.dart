@@ -2,6 +2,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:frp_gui_client/presentation/widgets/common/app_scaffold.dart';
+import 'package:frp_gui_client/presentation/providers/settings_provider.dart';
 import 'package:frp_gui_client/presentation/providers/theme_provider.dart';
 import 'package:frp_gui_client/core/utils/frpc_binary_manager.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -22,6 +23,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   @override
   Widget build(BuildContext context) {
     final appThemeMode = ref.watch(appThemeModeProvider);
+    final settingsAsync = ref.watch(settingsProvider);
+    final settings = settingsAsync.value;
 
     return AppScaffold(
       title: '设置',
@@ -52,9 +55,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   ],
                   selected: {appThemeMode},
                   onSelectionChanged: (Set<AppThemeMode> selected) {
-                    ref.read(appThemeModeProvider.notifier).setThemeMode(
-                      selected.first,
-                    );
+                    ref
+                        .read(appThemeModeProvider.notifier)
+                        .setThemeMode(selected.first);
                   },
                 ),
               ),
@@ -68,12 +71,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               SwitchListTile(
                 title: const Text('自动重连'),
                 subtitle: const Text('连接断开后自动尝试重新连接'),
-                value: false,
-                onChanged: (value) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('功能开发中')),
-                  );
-                },
+                value: settings?.autoReconnect ?? false,
+                onChanged: settings == null
+                    ? null
+                    : (value) => ref
+                          .read(settingsProvider.notifier)
+                          .setAutoReconnect(value),
               ),
             ],
           ),
@@ -83,30 +86,26 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             title: '系统',
             children: [
               if (Platform.isWindows)
-                ListTile(
+                SwitchListTile(
                   title: const Text('开机自启动'),
                   subtitle: const Text('Windows 启动时自动运行'),
-                  trailing: Switch(
-                    value: false,
-                    onChanged: (value) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text('功能开发中')),
-                      );
-                    },
-                  ),
+                  value: settings?.launchAtStartup ?? false,
+                  onChanged: settings == null
+                      ? null
+                      : (value) => ref
+                            .read(settingsProvider.notifier)
+                            .setLaunchAtStartup(value),
                 ),
               if (Platform.isWindows)
-                ListTile(
+                SwitchListTile(
                   title: const Text('最小化到托盘'),
                   subtitle: const Text('关闭窗口时最小化到系统托盘'),
-                  trailing: Switch(
-                    value: false,
-                    onChanged: (value) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text('功能开发中')),
-                      );
-                    },
-                  ),
+                  value: settings?.minimizeToTray ?? false,
+                  onChanged: settings == null
+                      ? null
+                      : (value) => ref
+                            .read(settingsProvider.notifier)
+                            .setMinimizeToTray(value),
                 ),
             ],
           ),
@@ -181,15 +180,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             context,
             title: '关于',
             children: [
-              ListTile(
-                title: const Text('版本'),
-                subtitle: const Text('1.0.0'),
-              ),
+              const ListTile(title: Text('版本'), subtitle: Text('1.0.0')),
               ListTile(
                 title: const Text('GitHub'),
                 subtitle: const Text('查看源代码和报告问题'),
                 trailing: const Icon(Icons.open_in_new, color: Colors.grey),
-                enabled: false,
+                onTap: () => _launchUrl('https://github.com/fatedier/frp'),
               ),
             ],
           ),
@@ -211,9 +207,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             padding: const EdgeInsets.all(16.0),
             child: Text(
               title,
-              style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.bold,
-                  ),
+              style: Theme.of(
+                context,
+              ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
             ),
           ),
           ...children,
@@ -243,11 +239,11 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       buffer.writeln('frpc 路径: $frpcPath');
 
       final frpcFile = File(frpcPath);
-      final frpcExists = await frpcFile.exists();
+      final frpcExists = frpcFile.existsSync();
       buffer.writeln('frpc 存在: $frpcExists');
 
       if (frpcExists) {
-        buffer.writeln('frpc 大小: ${await frpcFile.length()} 字节');
+        buffer.writeln('frpc 大小: ${frpcFile.lengthSync()} 字节');
         final version = await manager.getFrpcVersion();
         buffer.writeln('frpc 版本: ${version ?? "未知"}');
       }
@@ -258,7 +254,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       buffer.writeln('配置路径: $configPath');
 
       final configFile = File(configPath);
-      final configExists = await configFile.exists();
+      final configExists = configFile.existsSync();
       buffer.writeln('配置存在: $configExists');
 
       if (configExists) {
@@ -293,9 +289,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           TextButton(
             onPressed: () {
               Navigator.of(context).pop();
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('功能开发中')),
-              );
+              ScaffoldMessenger.of(
+                context,
+              ).showSnackBar(const SnackBar(content: Text('功能开发中')));
             },
             style: TextButton.styleFrom(foregroundColor: Colors.red),
             child: const Text('清除'),
@@ -311,9 +307,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       await launchUrl(url);
     } else {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('无法打开链接: $urlString')),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('无法打开链接: $urlString')));
       }
     }
   }

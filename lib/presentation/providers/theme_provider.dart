@@ -4,9 +4,9 @@ import 'package:hive_flutter/hive_flutter.dart';
 
 /// 主题模式枚举
 enum AppThemeMode {
-  light,   // 浅色
-  dark,    // 深色
-  auto,    // 自动（根据时间）
+  light, // 浅色
+  dark, // 深色
+  auto, // 自动（根据时间）
 }
 
 /// 主题模式 Provider
@@ -15,9 +15,10 @@ final themeModeProvider = StateNotifierProvider<ThemeModeNotifier, ThemeMode>(
 );
 
 /// 应用主题模式 Provider（用于设置页面）
-final appThemeModeProvider = StateNotifierProvider<AppThemeModeNotifier, AppThemeMode>(
-  (ref) => AppThemeModeNotifier(ref),
-);
+final appThemeModeProvider =
+    StateNotifierProvider<AppThemeModeNotifier, AppThemeMode>(
+      (ref) => AppThemeModeNotifier(ref),
+    );
 
 /// 主题模式状态管理
 class ThemeModeNotifier extends StateNotifier<ThemeMode> {
@@ -43,7 +44,7 @@ class AppThemeModeNotifier extends StateNotifier<AppThemeMode> {
     try {
       final box = await Hive.openBox(_boxName);
       final savedMode = box.get(_themeKey, defaultValue: 'auto') as String;
-      
+
       switch (savedMode) {
         case 'light':
           state = AppThemeMode.light;
@@ -69,7 +70,7 @@ class AppThemeModeNotifier extends StateNotifier<AppThemeMode> {
   /// 设置主题模式
   Future<void> setThemeMode(AppThemeMode mode) async {
     state = mode;
-    
+
     try {
       final box = await Hive.openBox(_boxName);
       await box.put(_themeKey, mode.name);
@@ -99,13 +100,13 @@ class AppThemeModeNotifier extends StateNotifier<AppThemeMode> {
   void _updateAutoTheme() {
     final now = DateTime.now();
     final hour = now.hour;
-    
+
     // 北京时间日出日落时间（简化版本）
     // 夏季：6:00-19:00 浅色，其他时间深色
     // 冬季：7:00-17:00 浅色，其他时间深色
     // 这里使用简化的规则：6:00-18:00 浅色
     final isDaytime = hour >= 6 && hour < 18;
-    
+
     _updateThemeMode(isDaytime ? ThemeMode.light : ThemeMode.dark);
   }
 

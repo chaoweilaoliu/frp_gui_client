@@ -2,6 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frp_gui_client/core/theme/app_theme.dart';
 
+/// Color 通道的现代取值方式（避免已废弃的 .red/.green/.blue 访问器）
+int redOf(Color c) => (c.r * 255.0).round().clamp(0, 255);
+int greenOf(Color c) => (c.g * 255.0).round().clamp(0, 255);
+int blueOf(Color c) => (c.b * 255.0).round().clamp(0, 255);
+
 void main() {
   group('AppTheme', () {
     group('Light Theme', () {
@@ -14,14 +19,9 @@ void main() {
         final theme = AppTheme.lightTheme;
         expect(theme.colorScheme.primary, isA<Color>());
         // Blue color family check (blue component should be dominant)
-        expect(
-          theme.colorScheme.primary.blue,
-          greaterThan(theme.colorScheme.primary.red),
-        );
-        expect(
-          theme.colorScheme.primary.blue,
-          greaterThan(theme.colorScheme.primary.green),
-        );
+        final primary = theme.colorScheme.primary;
+        expect(blueOf(primary), greaterThan(redOf(primary)));
+        expect(blueOf(primary), greaterThan(greenOf(primary)));
       });
 
       test('should have light brightness', () {
@@ -55,14 +55,9 @@ void main() {
         final theme = AppTheme.darkTheme;
         expect(theme.colorScheme.primary, isA<Color>());
         // Blue color family check (blue component should be dominant)
-        expect(
-          theme.colorScheme.primary.blue,
-          greaterThan(theme.colorScheme.primary.red),
-        );
-        expect(
-          theme.colorScheme.primary.blue,
-          greaterThan(theme.colorScheme.primary.green),
-        );
+        final primary = theme.colorScheme.primary;
+        expect(blueOf(primary), greaterThan(redOf(primary)));
+        expect(blueOf(primary), greaterThan(greenOf(primary)));
       });
 
       test('should have dark brightness', () {

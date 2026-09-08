@@ -17,172 +17,176 @@ class HomeScreen extends ConsumerWidget {
 
     return AppScaffold(
       title: '首页',
-      body: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Column(
-          children: [
-            // 连接状态卡片
-            connectionStateAsync.when(
-              data: (connectionState) => Card(
-                elevation: 4,
-                child: Padding(
-                  padding: const EdgeInsets.all(32.0),
-                  child: Column(
-                    children: [
-                      // 状态图标
-                      _buildStatusIcon(connectionState),
-                      const SizedBox(height: 24),
-                      // 状态文本
-                      Text(
-                        connectionState.displayText,
-                        style: Theme.of(context).textTheme.headlineSmall,
-                      ),
-                      const SizedBox(height: 32),
-                      // 连接/断开按钮
-                      _buildConnectionButton(context, ref, connectionState),
-                    ],
+      body: SingleChildScrollView(
+        child: Padding(
+          padding: const EdgeInsets.all(16.0),
+          child: Column(
+            children: [
+              // 连接状态卡片
+              connectionStateAsync.when(
+                data: (connectionState) => Card(
+                  elevation: 4,
+                  child: Padding(
+                    padding: const EdgeInsets.all(32.0),
+                    child: Column(
+                      children: [
+                        // 状态图标
+                        _buildStatusIcon(connectionState),
+                        const SizedBox(height: 24),
+                        // 状态文本
+                        Text(
+                          connectionState.displayText,
+                          style: Theme.of(context).textTheme.headlineSmall,
+                        ),
+                        const SizedBox(height: 32),
+                        // 连接/断开按钮
+                        _buildConnectionButton(context, ref, connectionState),
+                      ],
+                    ),
+                  ),
+                ),
+                loading: () => Card(
+                  elevation: 4,
+                  child: Padding(
+                    padding: const EdgeInsets.all(32.0),
+                    child: Column(
+                      children: [
+                        const CircularProgressIndicator(),
+                        const SizedBox(height: 24),
+                        Text(
+                          '加载中...',
+                          style: Theme.of(context).textTheme.headlineSmall,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                error: (error, stack) => Card(
+                  elevation: 4,
+                  child: Padding(
+                    padding: const EdgeInsets.all(32.0),
+                    child: Column(
+                      children: [
+                        const Icon(Icons.error, size: 80, color: Colors.red),
+                        const SizedBox(height: 24),
+                        Text(
+                          '加载失败',
+                          style: Theme.of(context).textTheme.headlineSmall,
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),
-              loading: () => Card(
-                elevation: 4,
-                child: Padding(
-                  padding: const EdgeInsets.all(32.0),
-                  child: Column(
-                    children: [
-                      const CircularProgressIndicator(),
-                      const SizedBox(height: 24),
-                      Text(
-                        '加载中...',
-                        style: Theme.of(context).textTheme.headlineSmall,
+              const SizedBox(height: 16),
+              // 当前配置信息
+              activeConfigAsync.when(
+                data: (config) {
+                  if (config == null) {
+                    return Card(
+                      child: Padding(
+                        padding: const EdgeInsets.all(24.0),
+                        child: Column(
+                          children: [
+                            Icon(
+                              Icons.info_outline,
+                              size: 48,
+                              color: Theme.of(
+                                context,
+                              ).colorScheme.onSurfaceVariant,
+                            ),
+                            const SizedBox(height: 16),
+                            Text(
+                              '未选择配置',
+                              style: Theme.of(context).textTheme.titleMedium,
+                            ),
+                            const SizedBox(height: 8),
+                            Text(
+                              '请前往配置页面添加并激活一个配置',
+                              style: Theme.of(context).textTheme.bodyMedium
+                                  ?.copyWith(
+                                    color: Theme.of(
+                                      context,
+                                    ).colorScheme.onSurfaceVariant,
+                                  ),
+                            ),
+                          ],
+                        ),
                       ),
-                    ],
-                  ),
-                ),
-              ),
-              error: (error, stack) => Card(
-                elevation: 4,
-                child: Padding(
-                  padding: const EdgeInsets.all(32.0),
-                  child: Column(
-                    children: [
-                      const Icon(Icons.error, size: 80, color: Colors.red),
-                      const SizedBox(height: 24),
-                      Text(
-                        '加载失败',
-                        style: Theme.of(context).textTheme.headlineSmall,
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-            const SizedBox(height: 16),
-            // 当前配置信息
-            activeConfigAsync.when(
-              data: (config) {
-                if (config == null) {
-                  return Card(
-                    child: Padding(
-                      padding: const EdgeInsets.all(24.0),
-                      child: Column(
-                        children: [
-                          Icon(
-                            Icons.info_outline,
-                            size: 48,
-                            color: Theme.of(
-                              context,
-                            ).colorScheme.onSurfaceVariant,
-                          ),
-                          const SizedBox(height: 16),
-                          Text(
-                            '未选择配置',
-                            style: Theme.of(context).textTheme.titleMedium,
-                          ),
-                          const SizedBox(height: 8),
-                          Text(
-                            '请前往配置页面添加并激活一个配置',
-                            style: Theme.of(context).textTheme.bodyMedium
-                                ?.copyWith(
-                                  color: Theme.of(
+                    );
+                  }
+
+                  return GestureDetector(
+                    onDoubleTap: () => _showConfigDetails(context, config),
+                    child: Card(
+                      child: Padding(
+                        padding: const EdgeInsets.all(16.0),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Text(
+                                  '当前配置',
+                                  style: Theme.of(
                                     context,
-                                  ).colorScheme.onSurfaceVariant,
+                                  ).textTheme.titleMedium,
                                 ),
-                          ),
-                        ],
+                                Tooltip(
+                                  message: '双击查看详细信息',
+                                  child: Icon(
+                                    Icons.info_outline,
+                                    size: 20,
+                                    color: Theme.of(
+                                      context,
+                                    ).colorScheme.onSurfaceVariant,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 16),
+                            _buildInfoRow(
+                              context,
+                              Icons.label,
+                              '名称',
+                              config.name,
+                            ),
+                            const SizedBox(height: 8),
+                            _buildInfoRow(
+                              context,
+                              Icons.dns,
+                              '服务器',
+                              '${config.serverAddr}:${config.serverPort}',
+                            ),
+                            const SizedBox(height: 8),
+                            _buildInfoRow(
+                              context,
+                              Icons.router,
+                              '代理数量',
+                              '${config.proxies.length} 个',
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   );
-                }
-
-                return GestureDetector(
-                  onDoubleTap: () => _showConfigDetails(context, config),
-                  child: Card(
-                    child: Padding(
-                      padding: const EdgeInsets.all(16.0),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Text(
-                                '当前配置',
-                                style: Theme.of(context).textTheme.titleMedium,
-                              ),
-                              Tooltip(
-                                message: '双击查看详细信息',
-                                child: Icon(
-                                  Icons.info_outline,
-                                  size: 20,
-                                  color: Theme.of(
-                                    context,
-                                  ).colorScheme.onSurfaceVariant,
-                                ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 16),
-                          _buildInfoRow(
-                            context,
-                            Icons.label,
-                            '名称',
-                            config.name,
-                          ),
-                          const SizedBox(height: 8),
-                          _buildInfoRow(
-                            context,
-                            Icons.dns,
-                            '服务器',
-                            '${config.serverAddr}:${config.serverPort}',
-                          ),
-                          const SizedBox(height: 8),
-                          _buildInfoRow(
-                            context,
-                            Icons.router,
-                            '代理数量',
-                            '${config.proxies.length} 个',
-                          ),
-                        ],
-                      ),
-                    ),
+                },
+                loading: () => const Card(
+                  child: Padding(
+                    padding: EdgeInsets.all(24.0),
+                    child: Center(child: CircularProgressIndicator()),
                   ),
-                );
-              },
-              loading: () => const Card(
-                child: Padding(
-                  padding: EdgeInsets.all(24.0),
-                  child: Center(child: CircularProgressIndicator()),
+                ),
+                error: (error, stack) => Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(24.0),
+                    child: Text('加载配置失败: $error'),
+                  ),
                 ),
               ),
-              error: (error, stack) => Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(24.0),
-                  child: Text('加载配置失败: $error'),
-                ),
-              ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -339,14 +343,17 @@ class HomeScreen extends ConsumerWidget {
     showDialog(
       context: context,
       builder: (context) => Dialog(
-        child: Container(
+        child: SizedBox(
           width: 500,
           height: 600,
           child: Column(
             children: [
               // 标题栏
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 12,
+                ),
                 decoration: BoxDecoration(
                   color: Theme.of(context).colorScheme.primaryContainer,
                   borderRadius: const BorderRadius.only(
@@ -365,10 +372,13 @@ class HomeScreen extends ConsumerWidget {
                     Expanded(
                       child: Text(
                         '配置详情',
-                        style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                          color: Theme.of(context).colorScheme.onPrimaryContainer,
-                          fontWeight: FontWeight.bold,
-                        ),
+                        style: Theme.of(context).textTheme.titleMedium
+                            ?.copyWith(
+                              color: Theme.of(
+                                context,
+                              ).colorScheme.onPrimaryContainer,
+                              fontWeight: FontWeight.bold,
+                            ),
                       ),
                     ),
                     IconButton(
@@ -400,7 +410,11 @@ class HomeScreen extends ConsumerWidget {
                       children: [
                         _buildCompactRow(context, '配置名称', config.name),
                         _buildCompactRow(context, '服务器地址', config.serverAddr),
-                        _buildCompactRow(context, '服务器端口', config.serverPort.toString()),
+                        _buildCompactRow(
+                          context,
+                          '服务器端口',
+                          config.serverPort.toString(),
+                        ),
                         if (config.authToken != null)
                           _buildCompactRow(context, '认证方式', 'Token'),
                       ],
@@ -412,16 +426,20 @@ class HomeScreen extends ConsumerWidget {
                       children: [
                         Text(
                           '端口转发',
-                          style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                            fontWeight: FontWeight.bold,
-                            color: Theme.of(context).colorScheme.primary,
-                          ),
+                          style: Theme.of(context).textTheme.titleSmall
+                              ?.copyWith(
+                                fontWeight: FontWeight.bold,
+                                color: Theme.of(context).colorScheme.primary,
+                              ),
                         ),
                         Text(
                           '共 ${config.proxies.length} 个',
-                          style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            color: Theme.of(context).colorScheme.onSurfaceVariant,
-                          ),
+                          style: Theme.of(context).textTheme.bodySmall
+                              ?.copyWith(
+                                color: Theme.of(
+                                  context,
+                                ).colorScheme.onSurfaceVariant,
+                              ),
                         ),
                       ],
                     ),
@@ -435,9 +453,12 @@ class HomeScreen extends ConsumerWidget {
                               padding: const EdgeInsets.symmetric(vertical: 8),
                               child: Text(
                                 '暂无代理配置',
-                                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                                  color: Theme.of(context).colorScheme.onSurfaceVariant,
-                                ),
+                                style: Theme.of(context).textTheme.bodySmall
+                                    ?.copyWith(
+                                      color: Theme.of(
+                                        context,
+                                      ).colorScheme.onSurfaceVariant,
+                                    ),
                               ),
                             ),
                           ),
@@ -460,7 +481,10 @@ class HomeScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildCompactInfoCard(BuildContext context, {required List<Widget> children}) {
+  Widget _buildCompactInfoCard(
+    BuildContext context, {
+    required List<Widget> children,
+  }) {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
@@ -492,9 +516,9 @@ class HomeScreen extends ConsumerWidget {
           Expanded(
             child: SelectableText(
               value,
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                fontWeight: FontWeight.w500,
-              ),
+              style: Theme.of(
+                context,
+              ).textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w500),
             ),
           ),
         ],
@@ -502,9 +526,13 @@ class HomeScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildCompactProxyCard(BuildContext context, dynamic config, dynamic proxy) {
+  Widget _buildCompactProxyCard(
+    BuildContext context,
+    dynamic config,
+    dynamic proxy,
+  ) {
     final typeStr = proxy.type.toString().split('.').last.toUpperCase();
-    
+
     // 构建访问 URL（使用服务器地址）
     String? accessUrl;
     if (proxy.remotePort != null) {
@@ -517,7 +545,7 @@ class HomeScreen extends ConsumerWidget {
       // 对于子域名类型，使用子域名 + 服务器地址
       accessUrl = 'http://${proxy.subdomain}.${config.serverAddr}';
     }
-    
+
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
@@ -552,9 +580,9 @@ class HomeScreen extends ConsumerWidget {
               Expanded(
                 child: Text(
                   proxy.name,
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    fontWeight: FontWeight.bold,
-                  ),
+                  style: Theme.of(
+                    context,
+                  ).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.bold),
                 ),
               ),
               if (accessUrl != null)
@@ -575,23 +603,11 @@ class HomeScreen extends ConsumerWidget {
             '${proxy.localIp}:${proxy.localPort}',
           ),
           if (proxy.remotePort != null)
-            _buildProxyInfoRow(
-              context,
-              '远程端口',
-              proxy.remotePort.toString(),
-            ),
+            _buildProxyInfoRow(context, '远程端口', proxy.remotePort.toString()),
           if (proxy.customDomain != null)
-            _buildProxyInfoRow(
-              context,
-              '自定义域名',
-              proxy.customDomain,
-            ),
+            _buildProxyInfoRow(context, '自定义域名', proxy.customDomain),
           if (proxy.subdomain != null)
-            _buildProxyInfoRow(
-              context,
-              '子域名',
-              proxy.subdomain,
-            ),
+            _buildProxyInfoRow(context, '子域名', proxy.subdomain),
           if (accessUrl != null)
             Padding(
               padding: const EdgeInsets.only(top: 4),
@@ -661,16 +677,16 @@ class HomeScreen extends ConsumerWidget {
         await launchUrl(url, mode: LaunchMode.externalApplication);
       } else {
         if (context.mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('无法打开链接: $urlString')),
-          );
+          ScaffoldMessenger.of(
+            context,
+          ).showSnackBar(SnackBar(content: Text('无法打开链接: $urlString')));
         }
       }
     } catch (e) {
       if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('打开链接失败: $e')),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('打开链接失败: $e')));
       }
     }
   }

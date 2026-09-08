@@ -24,9 +24,11 @@ final configListProvider = StreamProvider<List<FrpConfig>>((ref) {
 });
 
 /// 激活配置 Provider
-final activeConfigProvider = FutureProvider.autoDispose<FrpConfig?>((ref) async {
+final activeConfigProvider = FutureProvider.autoDispose<FrpConfig?>((
+  ref,
+) async {
   final repository = ref.watch(configRepositoryProvider);
-  
+
   try {
     return await repository.getActiveConfig().timeout(
       const Duration(seconds: 2),

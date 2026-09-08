@@ -42,6 +42,7 @@ void main() async {
       ),
     );
   } catch (e, stack) {
+    debugPrint('应用初始化失败: $e\n$stack');
     // 初始化失败时显示错误
     runApp(
       MaterialApp(

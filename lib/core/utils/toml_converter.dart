@@ -1,5 +1,6 @@
 import 'package:frp_gui_client/domain/entities/frp_config.dart';
 import 'package:frp_gui_client/domain/entities/proxy_config.dart';
+import 'package:toml/toml.dart';
 
 /// TOML 配置文件转换工具
 class TomlConverter {
@@ -68,5 +69,78 @@ class TomlConverter {
     }
 
     return null;
+  }
+
+  /// 从 TOML 字符串解析为 FrpConfig
+  ///
+  /// [content] TOML 格式的配置内容（frpc 配置文件格式）
+  /// [name] 配置名称，不提供时使用 "导入配置"
+  /// 解析失败时抛出 FormatException
+  static FrpConfig tomlToConfig(String content, {String? name}) {
+    final Map<String, dynamic> data;
+    try {
+      data = TomlDocument.parse(content).toMap();
+    } on FormatException catch (e) {
+      throw FormatException('TOML 语法错误: ${e.message}', e.source, e.offset);
+    } catch (e) {
+      throw FormatException('TOML 语法错误: $e');
+    }
+
+    // 服务器配置
+    final serverAddr = data['serverAddr'] as String? ?? '';
+    final serverPort = data['serverPort'] as int? ?? 7000;
+    if (serverAddr.isEmpty) {
+      throw const FormatException('配置缺少服务器地址（serverAddr）');
+    }
+
+    // 认证信息
+    String? authToken;
+    final auth = data['auth'];
+    if (auth is Map) {
+      authToken = auth['token'] as String?;
+    }
+
+    // 代理列表
+    final proxies = <ProxyConfig>[];
+    final proxiesData = data['proxies'];
+    if (proxiesData is List) {
+      for (final proxyData in proxiesData) {
+        if (proxyData is! Map) continue;
+
+        final typeStr = proxyData['type'] as String? ?? 'tcp';
+        // frpc 官方键为 localIP，同时兼容 localIp 写法
+        final localIp =
+            proxyData['localIP'] as String? ??
+            proxyData['localIp'] as String? ??
+            '127.0.0.1';
+
+        // frpc 的 customDomains 是数组，取第一个作为自定义域名
+        String? customDomain = proxyData['customDomain'] as String?;
+        final customDomains = proxyData['customDomains'];
+        if (customDomain == null && customDomains is List && customDomains.isNotEmpty) {
+          customDomain = customDomains.first as String?;
+        }
+
+        proxies.add(
+          ProxyConfig(
+            name: proxyData['name'] as String? ?? 'proxy',
+            type: ProxyTypeHelper.fromString(typeStr),
+            localIp: localIp,
+            localPort: proxyData['localPort'] as int? ?? 0,
+            remotePort: proxyData['remotePort'] as int?,
+            customDomain: customDomain,
+            subdomain: proxyData['subdomain'] as String?,
+          ),
+        );
+      }
+    }
+
+    return FrpConfig.create(
+      name: name ?? '导入配置',
+      serverAddr: serverAddr,
+      serverPort: serverPort,
+      authToken: authToken,
+      proxies: proxies,
+    );
   }
 }

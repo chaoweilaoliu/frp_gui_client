@@ -12,22 +12,34 @@ class FrpcBinaryManager {
   Future<String> getFrpcPath() async {
     // 1. 开发模式：检查项目根目录
     final currentDir = Directory.current.path;
-    final projectFrpc = File(path.join(currentDir, 'assets', 'frpc', 'windows', 'frpc.exe'));
-    if (await projectFrpc.exists()) {
+    final projectFrpc = File(
+      path.join(currentDir, 'assets', 'frpc', 'windows', 'frpc.exe'),
+    );
+    if (projectFrpc.existsSync()) {
       return projectFrpc.absolute.path;
     }
 
     // 2. 发布模式：检查可执行文件所在目录的 data/flutter_assets
     final exePath = Platform.resolvedExecutable;
     final exeDir = path.dirname(exePath);
-    final bundledFrpc = File(path.join(exeDir, 'data', 'flutter_assets', 'assets', 'frpc', 'windows', 'frpc.exe'));
-    if (await bundledFrpc.exists()) {
+    final bundledFrpc = File(
+      path.join(
+        exeDir,
+        'data',
+        'flutter_assets',
+        'assets',
+        'frpc',
+        'windows',
+        'frpc.exe',
+      ),
+    );
+    if (bundledFrpc.existsSync()) {
       return bundledFrpc.absolute.path;
     }
 
     // 3. 备用：检查可执行文件同级目录
     final sameDirFrpc = File(path.join(exeDir, 'frpc.exe'));
-    if (await sameDirFrpc.exists()) {
+    if (sameDirFrpc.existsSync()) {
       return sameDirFrpc.absolute.path;
     }
 
@@ -49,7 +61,7 @@ class FrpcBinaryManager {
     try {
       final frpcPath = await getFrpcPath();
       final file = File(frpcPath);
-      return await file.exists();
+      return file.existsSync();
     } catch (e) {
       return false;
     }
@@ -61,9 +73,9 @@ class FrpcBinaryManager {
       final appDir = await getApplicationSupportDirectory();
       final frpcPath = path.join(appDir.path, 'bin', _frpcFileName);
       final binDir = Directory(path.dirname(frpcPath));
-      
+
       // 创建目录
-      if (!await binDir.exists()) {
+      if (!binDir.existsSync()) {
         await binDir.create(recursive: true);
       }
 
@@ -75,7 +87,7 @@ class FrpcBinaryManager {
       } catch (e) {
         // assets 不可用，尝试从项目目录复制
         final projectFrpc = File('assets/frpc/windows/frpc.exe');
-        if (await projectFrpc.exists()) {
+        if (projectFrpc.existsSync()) {
           await projectFrpc.copy(frpcPath);
         } else {
           throw Exception('找不到 frpc.exe 文件');
@@ -107,11 +119,16 @@ class FrpcBinaryManager {
   Future<void> ensureFrpcExists() async {
     final exists = await checkFrpcExists();
     if (!exists) {
-      final frpcPath = await getFrpcPath();
-      throw Exception(
-        '未找到 frpc 可执行文件。\n'
-        '请确保 frpc.exe 位于: ${path.dirname(frpcPath)}',
-      );
+      // 尝试从 assets 部署 frpc 到应用数据目录
+      await _copyFrpcFromAssets();
+      final deployed = await checkFrpcExists();
+      if (!deployed) {
+        final frpcPath = await getFrpcPath();
+        throw Exception(
+          '未找到 frpc 可执行文件。\n'
+          '请确保 frpc.exe 位于: ${path.dirname(frpcPath)}',
+        );
+      }
     }
   }
 
@@ -120,7 +137,7 @@ class FrpcBinaryManager {
     final configPath = await getConfigPath();
     final configDir = Directory(path.dirname(configPath));
 
-    if (!await configDir.exists()) {
+    if (!configDir.existsSync()) {
       await configDir.create(recursive: true);
     }
   }

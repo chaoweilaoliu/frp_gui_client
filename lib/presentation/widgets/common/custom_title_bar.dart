@@ -19,31 +19,21 @@ class CustomTitleBar extends StatelessWidget {
           begin: Alignment.centerLeft,
           end: Alignment.centerRight,
           colors: isDark
-              ? [
-                  const Color(0xFF1A237E),
-                  const Color(0xFF0D47A1),
-                ]
-              : [
-                  const Color(0xFF1976D2),
-                  const Color(0xFF2196F3),
-                ],
+              ? [const Color(0xFF1A237E), const Color(0xFF0D47A1)]
+              : [const Color(0xFF1976D2), const Color(0xFF2196F3)],
         ),
       ),
       child: Row(
         children: [
           // 应用图标和标题
-          Expanded(
+          const Expanded(
             child: DragToMoveArea(
               child: Row(
                 children: [
-                  const SizedBox(width: 12),
-                  Icon(
-                    Icons.router,
-                    color: Colors.white,
-                    size: 20,
-                  ),
-                  const SizedBox(width: 8),
-                  const Text(
+                  SizedBox(width: 12),
+                  Icon(Icons.router, color: Colors.white, size: 20),
+                  SizedBox(width: 8),
+                  Text(
                     'FRP 客户端',
                     style: TextStyle(
                       color: Colors.white,
@@ -116,13 +106,11 @@ class _WindowButtonState extends State<_WindowButton> {
           width: 46,
           height: 40,
           color: _isHovered
-              ? (widget.isClose ? Colors.red : Colors.white.withOpacity(0.1))
+              ? (widget.isClose
+                    ? Colors.red
+                    : Colors.white.withValues(alpha: 0.1))
               : Colors.transparent,
-          child: Icon(
-            widget.icon,
-            color: Colors.white,
-            size: 16,
-          ),
+          child: Icon(widget.icon, color: Colors.white, size: 16),
         ),
       ),
     );
