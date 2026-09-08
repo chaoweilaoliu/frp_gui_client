@@ -50,16 +50,22 @@ class LogEntry extends Equatable {
   /// 从进程输出解析日志条目
   factory LogEntry.fromProcessOutput(String output) {
     final now = DateTime.now();
+    final lower = output.toLowerCase();
 
-    // 解析日志级别
+    // frpc 新版格式用 [INFO]/[WARN]/[ERROR]，旧版用 [I]/[W]/[E]；
+    // 显式标记优先于关键字匹配（警告内容里常带 "error" 字样），
+    // stderr 输出（崩溃/panic）一律视为错误
     LogLevel level = LogLevel.info;
-    if (output.contains('[ERROR]') || output.toLowerCase().contains('error')) {
+    if (output.contains('[E]') ||
+        output.contains('[ERROR]') ||
+        output.contains('[STDERR]')) {
       level = LogLevel.error;
-    } else if (output.contains('[WARN]') ||
-        output.toLowerCase().contains('warn')) {
+    } else if (output.contains('[W]') || output.contains('[WARN]')) {
       level = LogLevel.warning;
-    } else if (output.contains('[SYSTEM]')) {
-      level = LogLevel.info;
+    } else if (lower.contains('error')) {
+      level = LogLevel.error;
+    } else if (lower.contains('warn')) {
+      level = LogLevel.warning;
     }
 
     return LogEntry(timestamp: now, level: level, message: output);
