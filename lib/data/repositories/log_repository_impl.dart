@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+import 'package:frp_gui_client/core/errors/app_exceptions.dart';
 import 'package:frp_gui_client/domain/entities/log_entry.dart';
 import 'package:frp_gui_client/domain/repositories/log_repository.dart';
 import 'package:frp_gui_client/domain/repositories/process_repository.dart';
@@ -88,8 +89,10 @@ class LogRepositoryImpl implements LogRepository {
       }
 
       await file.writeAsString(buffer.toString());
+    } on AppException {
+      rethrow;
     } catch (e) {
-      throw Exception('导出日志失败: $e');
+      throw StorageException('导出日志失败', cause: e);
     }
   }
 

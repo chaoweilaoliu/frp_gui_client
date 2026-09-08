@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:frp_gui_client/presentation/widgets/common/app_scaffold.dart';
 import 'package:frp_gui_client/presentation/providers/connection_provider.dart';
 import 'package:frp_gui_client/presentation/providers/config_provider.dart';
+import 'package:frp_gui_client/core/errors/app_exceptions.dart';
 import 'package:frp_gui_client/domain/entities/process_state.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -181,7 +182,7 @@ class HomeScreen extends ConsumerWidget {
                 error: (error, stack) => Card(
                   child: Padding(
                     padding: const EdgeInsets.all(24.0),
-                    child: Text('加载配置失败: $error'),
+                    child: Text('加载配置失败：${errorMessage(error)}'),
                   ),
                 ),
               ),
@@ -314,7 +315,7 @@ class HomeScreen extends ConsumerWidget {
     } catch (e) {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('连接失败: $e'), backgroundColor: Colors.red),
+          SnackBar(content: Text('连接失败：${errorMessage(e)}'), backgroundColor: Colors.red),
         );
       }
     }
@@ -333,7 +334,7 @@ class HomeScreen extends ConsumerWidget {
     } catch (e) {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('断开失败: $e'), backgroundColor: Colors.red),
+          SnackBar(content: Text('断开失败：${errorMessage(e)}'), backgroundColor: Colors.red),
         );
       }
     }

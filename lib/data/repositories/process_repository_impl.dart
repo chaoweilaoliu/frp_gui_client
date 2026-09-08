@@ -3,6 +3,7 @@ import 'package:frp_gui_client/domain/entities/frp_config.dart';
 import 'package:frp_gui_client/domain/entities/process_state.dart';
 import 'package:frp_gui_client/domain/repositories/process_repository.dart';
 import 'package:frp_gui_client/data/datasources/process/windows_process_datasource.dart';
+import 'package:frp_gui_client/core/errors/app_exceptions.dart';
 import 'package:frp_gui_client/core/utils/frpc_binary_manager.dart';
 import 'package:frp_gui_client/core/utils/app_logger.dart';
 import 'package:frp_gui_client/core/utils/toml_converter.dart';
@@ -32,7 +33,7 @@ class ProcessRepositoryImpl implements ProcessRepository {
       // 验证配置
       final validationError = TomlConverter.validateToml(tomlContent);
       if (validationError != null) {
-        throw Exception('配置验证失败: $validationError');
+        throw ConfigException('配置验证失败', tip: validationError);
       }
 
       // 写入配置文件
@@ -44,9 +45,11 @@ class ProcessRepositoryImpl implements ProcessRepository {
       // 启动进程
       await _datasource.start(configPath);
       AppLogger.debug('datasource.start() 完成');
+    } on AppException {
+      rethrow;
     } catch (e, stack) {
       AppLogger.error('startProcess() 失败', e, stack);
-      throw Exception('启动进程失败: $e');
+      throw ConnectionException('启动 frpc 失败', cause: e);
     }
   }
 
@@ -54,8 +57,10 @@ class ProcessRepositoryImpl implements ProcessRepository {
   Future<void> stopProcess() async {
     try {
       await _datasource.stop();
+    } on AppException {
+      rethrow;
     } catch (e) {
-      throw Exception('停止进程失败: $e');
+      throw ConnectionException('停止 frpc 失败', cause: e);
     }
   }
 

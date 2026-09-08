@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:frp_gui_client/presentation/widgets/common/app_scaffold.dart';
 import 'package:frp_gui_client/presentation/providers/log_provider.dart';
+import 'package:frp_gui_client/core/errors/app_exceptions.dart';
 import 'package:frp_gui_client/presentation/widgets/logs/log_entry_widget.dart';
 import 'package:frp_gui_client/domain/entities/log_entry.dart';
 
@@ -249,7 +250,7 @@ class _LogsScreenState extends ConsumerState<LogsScreen> {
       } catch (e) {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('清空失败: $e'), backgroundColor: Colors.red),
+            SnackBar(content: Text('清空失败：${errorMessage(e)}'), backgroundColor: Colors.red),
           );
         }
       }
@@ -274,7 +275,7 @@ class _LogsScreenState extends ConsumerState<LogsScreen> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('导出失败: $e'), backgroundColor: Colors.red),
+          SnackBar(content: Text('导出失败：${errorMessage(e)}'), backgroundColor: Colors.red),
         );
       }
     }

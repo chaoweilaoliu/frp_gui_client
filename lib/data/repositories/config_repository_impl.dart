@@ -1,5 +1,6 @@
 import 'package:frp_gui_client/domain/entities/frp_config.dart';
 import 'package:frp_gui_client/domain/repositories/config_repository.dart';
+import 'package:frp_gui_client/core/errors/app_exceptions.dart';
 import 'package:frp_gui_client/data/datasources/local/hive_config_datasource.dart';
 import 'package:frp_gui_client/data/models/frp_config_model.dart';
 
@@ -16,8 +17,10 @@ class ConfigRepositoryImpl implements ConfigRepository {
     try {
       final models = await _datasource.getAllConfigs();
       return models.map((m) => m.toEntity()).toList();
+    } on AppException {
+      rethrow;
     } catch (e) {
-      throw Exception('Failed to get all configs: $e');
+      throw StorageException('读取配置列表失败', cause: e);
     }
   }
 
@@ -26,8 +29,10 @@ class ConfigRepositoryImpl implements ConfigRepository {
     try {
       final model = await _datasource.getConfigById(id);
       return model?.toEntity();
+    } on AppException {
+      rethrow;
     } catch (e) {
-      throw Exception('Failed to get config by id: $e');
+      throw StorageException('读取配置失败', cause: e);
     }
   }
 
@@ -36,8 +41,10 @@ class ConfigRepositoryImpl implements ConfigRepository {
     try {
       final model = FrpConfigModel.fromEntity(config);
       await _datasource.saveConfig(model);
+    } on AppException {
+      rethrow;
     } catch (e) {
-      throw Exception('Failed to save config: $e');
+      throw StorageException('保存配置失败', cause: e);
     }
   }
 
@@ -51,8 +58,10 @@ class ConfigRepositoryImpl implements ConfigRepository {
       }
 
       await _datasource.deleteConfig(id);
+    } on AppException {
+      rethrow;
     } catch (e) {
-      throw Exception('Failed to delete config: $e');
+      throw StorageException('删除配置失败', cause: e);
     }
   }
 
@@ -63,8 +72,10 @@ class ConfigRepositoryImpl implements ConfigRepository {
       if (activeId == null) return null;
 
       return await getConfigById(activeId);
+    } on AppException {
+      rethrow;
     } catch (e) {
-      throw Exception('Failed to get active config: $e');
+      throw StorageException('读取激活配置失败', cause: e);
     }
   }
 
@@ -74,7 +85,7 @@ class ConfigRepositoryImpl implements ConfigRepository {
       // 验证配置存在
       final config = await getConfigById(id);
       if (config == null) {
-        throw Exception('Config not found: $id');
+        throw const ConfigException('配置不存在或已删除');
       }
 
       // 取消之前的激活配置
@@ -90,8 +101,10 @@ class ConfigRepositoryImpl implements ConfigRepository {
       final updated = config.copyWith(isActive: true);
       await saveConfig(updated);
       await _datasource.setActiveConfigId(id);
+    } on AppException {
+      rethrow;
     } catch (e) {
-      throw Exception('Failed to set active config: $e');
+      throw StorageException('切换配置失败', cause: e);
     }
   }
 
@@ -101,8 +114,10 @@ class ConfigRepositoryImpl implements ConfigRepository {
       return _datasource.watchConfigs().map(
         (models) => models.map((m) => m.toEntity()).toList(),
       );
+    } on AppException {
+      rethrow;
     } catch (e) {
-      throw Exception('Failed to watch configs: $e');
+      throw StorageException('监听配置变化失败', cause: e);
     }
   }
 }

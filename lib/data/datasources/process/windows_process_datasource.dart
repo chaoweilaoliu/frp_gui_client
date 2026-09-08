@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'package:frp_gui_client/domain/entities/process_state.dart';
+import 'package:frp_gui_client/core/errors/app_exceptions.dart';
 import 'package:frp_gui_client/core/utils/frpc_binary_manager.dart';
 
 /// Windows 平台进程数据源
@@ -36,7 +37,7 @@ class WindowsProcessDatasource {
   /// [configPath] 配置文件路径
   Future<void> start(String configPath) async {
     if (isRunning) {
-      throw Exception('进程已在运行中');
+      throw const ConnectionException('FRP 已在运行中', tip: '请先断开当前连接');
     }
 
     try {
@@ -54,7 +55,7 @@ class WindowsProcessDatasource {
       // 检查 frpc 文件是否存在
       final frpcFile = File(frpcPath);
       if (!frpcFile.existsSync()) {
-        throw Exception('frpc 文件不存在: $frpcPath');
+        throw BinaryException('frpc 程序文件缺失', tip: '请重新安装客户端', cause: frpcPath);
       }
       _outputController.add(
         '[SYSTEM] frpc 文件存在，大小: ${frpcFile.lengthSync()} 字节',
@@ -64,7 +65,7 @@ class WindowsProcessDatasource {
       _outputController.add('[SYSTEM] 配置文件路径: $configPath');
       final configFile = File(configPath);
       if (!configFile.existsSync()) {
-        throw Exception('配置文件不存在: $configPath');
+        throw const StorageException('配置文件生成失败', tip: '请重试或检查磁盘空间');
       }
 
       final configContent = await configFile.readAsString();
@@ -127,12 +128,16 @@ class WindowsProcessDatasource {
         _updateState(ProcessState.running);
         _outputController.add('[SYSTEM] FRP 客户端已启动');
       } else {
-        throw Exception('进程启动失败');
+        throw const ConnectionException('frpc 进程启动失败');
       }
-    } catch (e) {
+    } on AppException catch (e) {
       _updateState(ProcessState.error);
       _outputController.add('[ERROR] 启动失败: $e');
       rethrow;
+    } catch (e) {
+      _updateState(ProcessState.error);
+      _outputController.add('[ERROR] 启动失败: $e');
+      throw ConnectionException('frpc 启动失败', cause: e);
     }
   }
 
@@ -162,10 +167,13 @@ class WindowsProcessDatasource {
       _outputController.add('[SYSTEM] FRP 客户端已停止 (退出码: $exitCode)');
       _process = null;
       _updateState(ProcessState.stopped);
+    } on AppException {
+      _updateState(ProcessState.error);
+      rethrow;
     } catch (e) {
       _updateState(ProcessState.error);
       _outputController.add('[ERROR] 停止失败: $e');
-      rethrow;
+      throw ConnectionException('frpc 停止失败', cause: e);
     }
   }
 

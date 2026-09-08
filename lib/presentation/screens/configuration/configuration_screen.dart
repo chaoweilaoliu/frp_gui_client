@@ -7,6 +7,7 @@ import 'package:frp_gui_client/domain/entities/frp_config.dart';
 import 'package:frp_gui_client/domain/entities/proxy_config.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:frp_gui_client/core/utils/toml_converter.dart';
+import 'package:frp_gui_client/core/errors/app_exceptions.dart';
 import 'dart:io';
 
 /// Configuration screen - manage FRP configurations
@@ -134,7 +135,7 @@ class ConfigurationScreen extends ConsumerWidget {
       if (context.mounted) {
         ScaffoldMessenger.of(
           context,
-        ).showSnackBar(SnackBar(content: Text('切换配置失败: $e')));
+        ).showSnackBar(SnackBar(content: Text('切换配置失败：${errorMessage(e)}')));
       }
     }
   }
@@ -177,7 +178,7 @@ class ConfigurationScreen extends ConsumerWidget {
         if (context.mounted) {
           ScaffoldMessenger.of(
             context,
-          ).showSnackBar(SnackBar(content: Text('删除失败: $e')));
+          ).showSnackBar(SnackBar(content: Text('删除失败：${errorMessage(e)}')));
         }
       }
     }
@@ -202,7 +203,7 @@ class ConfigurationScreen extends ConsumerWidget {
             if (context.mounted) {
               ScaffoldMessenger.of(
                 context,
-              ).showSnackBar(SnackBar(content: Text('添加失败: $e')));
+              ).showSnackBar(SnackBar(content: Text('添加失败：${errorMessage(e)}')));
             }
           }
         },
@@ -234,7 +235,7 @@ class ConfigurationScreen extends ConsumerWidget {
             if (context.mounted) {
               ScaffoldMessenger.of(
                 context,
-              ).showSnackBar(SnackBar(content: Text('更新失败: $e')));
+              ).showSnackBar(SnackBar(content: Text('更新失败：${errorMessage(e)}')));
             }
           }
         },
@@ -267,7 +268,7 @@ class ConfigurationScreen extends ConsumerWidget {
       if (context.mounted) {
         ScaffoldMessenger.of(
           context,
-        ).showSnackBar(SnackBar(content: Text('导出失败: $e')));
+        ).showSnackBar(SnackBar(content: Text('导出失败：${errorMessage(e)}')));
       }
     }
   }
@@ -364,7 +365,7 @@ class ConfigurationScreen extends ConsumerWidget {
             if (context.mounted) {
               ScaffoldMessenger.of(
                 context,
-              ).showSnackBar(SnackBar(content: Text('导入失败: $e')));
+              ).showSnackBar(SnackBar(content: Text('导入失败：${errorMessage(e)}')));
             }
           }
         }
@@ -373,7 +374,7 @@ class ConfigurationScreen extends ConsumerWidget {
       if (context.mounted) {
         ScaffoldMessenger.of(
           context,
-        ).showSnackBar(SnackBar(content: Text('导入失败: $e')));
+        ).showSnackBar(SnackBar(content: Text('导入失败：${errorMessage(e)}')));
       }
     }
   }

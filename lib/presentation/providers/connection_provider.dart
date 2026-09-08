@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:frp_gui_client/core/utils/app_logger.dart';
+import 'package:frp_gui_client/core/errors/app_exceptions.dart';
 import 'package:frp_gui_client/domain/entities/process_state.dart';
 import 'package:frp_gui_client/domain/repositories/process_repository.dart';
 import 'package:frp_gui_client/data/repositories/process_repository_impl.dart';
@@ -57,7 +58,7 @@ class ConnectionActions {
   Future<void> connect() async {
     // 防止重复点击
     if (_repository.isRunning) {
-      throw Exception('进程已在运行中');
+      throw const ConnectionException('FRP 已在运行中', tip: '请先断开当前连接');
     }
 
     try {
@@ -68,7 +69,7 @@ class ConnectionActions {
       AppLogger.debug('激活配置: ${activeConfig?.name ?? "null"}');
 
       if (activeConfig == null) {
-        throw Exception('请先选择一个配置');
+        throw const ConfigException('尚未选择配置', tip: '请先在配置页添加并激活一个配置');
       }
 
       // 启动进程

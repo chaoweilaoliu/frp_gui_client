@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'package:frp_gui_client/domain/entities/frp_config.dart';
+import 'package:frp_gui_client/core/errors/app_exceptions.dart';
 import 'package:frp_gui_client/core/utils/toml_converter.dart';
 
 /// 配置导入导出用例
@@ -10,8 +11,10 @@ class ImportExportConfigUseCase {
       final tomlContent = TomlConverter.configToToml(config);
       final file = File(filePath);
       await file.writeAsString(tomlContent);
+    } on AppException {
+      rethrow;
     } catch (e) {
-      throw Exception('导出配置失败: $e');
+      throw StorageException('导出配置失败', tip: '请检查导出路径是否可写', cause: e);
     }
   }
 
@@ -22,21 +25,25 @@ class ImportExportConfigUseCase {
     try {
       final file = File(filePath);
       if (!file.existsSync()) {
-        throw Exception('文件不存在');
+        throw const ConfigException('文件不存在', tip: '请确认文件路径');
       }
 
       final content = await file.readAsString();
       final validationError = TomlConverter.validateToml(content);
       if (validationError != null) {
-        throw Exception(validationError);
+        throw ConfigException('配置文件无效', tip: validationError);
       }
 
       final fileName = filePath.split(Platform.pathSeparator).last;
       final configName = fileName.replaceAll('.toml', '');
 
       return TomlConverter.tomlToConfig(content, name: configName);
+    } on AppException {
+      rethrow;
+    } on FormatException catch (e) {
+      throw ConfigException('TOML 解析失败', tip: e.message);
     } catch (e) {
-      throw Exception('导入配置失败: $e');
+      throw ConfigException('导入配置失败', cause: e);
     }
   }
 }
