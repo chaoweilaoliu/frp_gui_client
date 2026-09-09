@@ -1,3 +1,6 @@
+// FRP GUI Client - 开源 FRP 图形客户端（https://github.com/chaoweilaoliu/frp_gui_client）
+// 采用 Apache License 2.0 发布；再分发或修改须保留本声明，详见仓库 LICENSE
+
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -11,6 +14,7 @@ import 'package:frp_gui_client/domain/entities/app_settings.dart';
 import 'package:frp_gui_client/core/errors/app_exceptions.dart';
 import 'package:frp_gui_client/core/utils/autostart_manager.dart';
 import 'package:frp_gui_client/core/utils/frpc_binary_manager.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 /// 设置页面
@@ -25,6 +29,20 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   bool _debugMode = false;
   String? _debugInfo;
   bool _loading = false;
+  String _version = '';
+
+  @override
+  void initState() {
+    super.initState();
+    _loadVersion();
+  }
+
+  Future<void> _loadVersion() async {
+    final info = await PackageInfo.fromPlatform();
+    if (mounted) {
+      setState(() => _version = 'v${info.version}');
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -186,10 +204,32 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             context,
             title: '关于',
             children: [
-              const ListTile(title: Text('版本'), subtitle: Text('1.0.0')),
+              ListTile(title: const Text('版本'), subtitle: Text(_version)),
               ListTile(
-                title: const Text('GitHub'),
-                subtitle: const Text('查看源代码和报告问题'),
+                title: const Text('项目仓库'),
+                subtitle: const Text(
+                  'github.com/chaoweilaoliu/frp_gui_client',
+                ),
+                trailing: const Icon(Icons.open_in_new, color: Colors.grey),
+                onTap:
+                    () => _launchUrl(
+                      'https://github.com/chaoweilaoliu/frp_gui_client',
+                    ),
+              ),
+              ListTile(
+                title: const Text('开源许可'),
+                subtitle: const Text(
+                  'Apache License 2.0（本软件及 frp 等第三方组件）',
+                ),
+                trailing: const Icon(Icons.open_in_new, color: Colors.grey),
+                onTap:
+                    () => _launchUrl(
+                      'https://github.com/chaoweilaoliu/frp_gui_client/blob/main/LICENSE',
+                    ),
+              ),
+              ListTile(
+                title: const Text('frp 项目'),
+                subtitle: const Text('本客户端基于的开源内网穿透工具'),
                 trailing: const Icon(Icons.open_in_new, color: Colors.grey),
                 onTap: () => _launchUrl('https://github.com/fatedier/frp'),
               ),

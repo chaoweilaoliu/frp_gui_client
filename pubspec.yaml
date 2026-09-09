@@ -22,6 +22,9 @@ dependencies:
   hive_flutter: ^1.1.0
   path_provider: ^2.1.5
 
+  # App Info
+  package_info_plus: ^8.3.0
+
   # Secure Storage
   flutter_secure_storage: ^9.2.2
 

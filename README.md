@@ -2,6 +2,14 @@
 
 跨平台 FRP 客户端，使用 Flutter 开发。当前 **Windows 版功能完整可用**，Linux/Android 平台配置待完成。
 
+## 开源声明
+
+本项目基于 [Apache License 2.0](LICENSE) 完全开源，可自由使用、修改和再分发（包括商业用途）。再分发时须保留 [LICENSE](LICENSE) 与 [NOTICE](NOTICE) 中的版权声明——这是许可证的唯一强制要求。
+
+**合法使用声明**：本项目仅供学习研究及合法的自建内网穿透用途。禁止用于任何未经授权的访问或其他违法行为。使用者需自行遵守当地法律法规，作者不对软件的滥用行为承担责任。
+
+本项目打包分发 [frp](https://github.com/fatedier/frp)（frpc/frps 二进制，同为 Apache-2.0），及其依赖清单见 [NOTICE](NOTICE)。
+
 ## 功能特性
 
 - **配置管理**：增删改查 FRP 连接配置（服务器地址、端口、token、代理规则），支持从 frpc 的 TOML 文件一键导入、导出为 TOML

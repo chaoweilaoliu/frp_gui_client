@@ -1,3 +1,6 @@
+// FRP GUI Client - 开源 FRP 图形客户端（https://github.com/chaoweilaoliu/frp_gui_client）
+// 采用 Apache License 2.0 发布；再分发或修改须保留本声明，详见仓库 LICENSE
+
 import 'package:frp_gui_client/domain/entities/frp_config.dart';
 import 'package:frp_gui_client/domain/repositories/config_repository.dart';
 import 'package:frp_gui_client/core/errors/app_exceptions.dart';
