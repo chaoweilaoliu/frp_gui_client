@@ -4,6 +4,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:frp_gui_client/presentation/widgets/common/app_scaffold.dart';
 import 'package:frp_gui_client/presentation/providers/settings_provider.dart';
 import 'package:frp_gui_client/presentation/providers/theme_provider.dart';
+import 'package:frp_gui_client/presentation/providers/config_provider.dart';
+import 'package:frp_gui_client/presentation/providers/log_provider.dart';
+import 'package:frp_gui_client/presentation/providers/connection_provider.dart';
+import 'package:frp_gui_client/domain/entities/app_settings.dart';
+import 'package:frp_gui_client/core/errors/app_exceptions.dart';
+import 'package:frp_gui_client/core/utils/autostart_manager.dart';
 import 'package:frp_gui_client/core/utils/frpc_binary_manager.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -289,9 +295,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           TextButton(
             onPressed: () {
               Navigator.of(context).pop();
-              ScaffoldMessenger.of(
-                context,
-              ).showSnackBar(const SnackBar(content: Text('功能开发中')));
+              _handleClearAllData();
             },
             style: TextButton.styleFrom(foregroundColor: Colors.red),
             child: const Text('清除'),
@@ -299,6 +303,53 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         ],
       ),
     );
+  }
+
+  /// 清除所有数据：断开连接、清空日志/配置、设置重置为默认
+  Future<void> _handleClearAllData() async {
+    setState(() => _loading = true);
+    try {
+      // 正在运行时先断开
+      final connectionActions = ref.read(connectionActionsProvider);
+      if (connectionActions.isRunning) {
+        await connectionActions.disconnect();
+      }
+
+      await ref.read(logActionsProvider).clearLogs();
+      await ref.read(configRepositoryProvider).clearAll();
+      await ref
+          .read(settingsRepositoryProvider)
+          .saveSettings(AppSettings.defaultSettings);
+
+      // 开机自启是系统级状态，跟随设置复位（尽力而为）
+      try {
+        await AutostartManager.disable();
+      } catch (_) {}
+
+      // 刷新界面状态
+      ref.invalidate(configListProvider);
+      ref.invalidate(activeConfigProvider);
+      ref.invalidate(settingsProvider);
+
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(const SnackBar(content: Text('已清除所有数据')));
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('清除失败：${errorMessage(e)}'),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _loading = false);
+      }
+    }
   }
 
   Future<void> _launchUrl(String urlString) async {

@@ -5,6 +5,7 @@ import 'package:frp_gui_client/presentation/providers/log_provider.dart';
 import 'package:frp_gui_client/core/errors/app_exceptions.dart';
 import 'package:frp_gui_client/presentation/widgets/logs/log_entry_widget.dart';
 import 'package:frp_gui_client/domain/entities/log_entry.dart';
+import 'package:file_picker/file_picker.dart';
 
 /// Logs screen - view application logs
 class LogsScreen extends ConsumerStatefulWidget {
@@ -258,24 +259,39 @@ class _LogsScreenState extends ConsumerState<LogsScreen> {
   }
 
   Future<void> _handleExportLogs() async {
-    try {
-      final now = DateTime.now();
-      final fileName =
-          'frp_logs_${now.year}${now.month.toString().padLeft(2, '0')}${now.day.toString().padLeft(2, '0')}_${now.hour.toString().padLeft(2, '0')}${now.minute.toString().padLeft(2, '0')}.txt';
+    final now = DateTime.now();
+    final fileName =
+        'frp_logs_${now.year}'
+        '${now.month.toString().padLeft(2, '0')}'
+        '${now.day.toString().padLeft(2, '0')}_'
+        '${now.hour.toString().padLeft(2, '0')}'
+        '${now.minute.toString().padLeft(2, '0')}.txt';
 
-      // 简化实现：导出到应用目录
+    // 保存对话框选择位置；直接返回避免把文件写到不可预期的工作目录
+    final savePath = await FilePicker.platform.saveFile(
+      dialogTitle: '导出日志',
+      fileName: fileName,
+      type: FileType.custom,
+      allowedExtensions: ['txt'],
+    );
+    if (savePath == null) return;
+
+    try {
       final actions = ref.read(logActionsProvider);
-      await actions.exportLogs(fileName);
+      await actions.exportLogs(savePath);
 
       if (mounted) {
         ScaffoldMessenger.of(
           context,
-        ).showSnackBar(SnackBar(content: Text('日志已导出到: $fileName')));
+        ).showSnackBar(SnackBar(content: Text('日志已导出到: $savePath')));
       }
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('导出失败：${errorMessage(e)}'), backgroundColor: Colors.red),
+          SnackBar(
+            content: Text('导出失败：${errorMessage(e)}'),
+            backgroundColor: Colors.red,
+          ),
         );
       }
     }

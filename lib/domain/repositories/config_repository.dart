@@ -24,4 +24,7 @@ abstract class ConfigRepository {
 
   /// 监听配置变化
   Stream<List<FrpConfig>> watchConfigs();
+
+  /// 清空所有配置（含激活状态）
+  Future<void> clearAll();
 }

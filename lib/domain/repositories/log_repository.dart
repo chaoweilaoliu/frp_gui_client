@@ -20,4 +20,7 @@ abstract class LogRepository {
   ///
   /// [filePath] 导出文件路径
   Future<void> exportLogs(String filePath);
+
+  /// 添加一条系统日志（应用自身的运行信息，如自动重连）
+  void addSystem(String message);
 }

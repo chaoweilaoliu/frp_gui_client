@@ -4,6 +4,7 @@ import 'package:frp_gui_client/app.dart';
 import 'package:frp_gui_client/data/datasources/local/hive_config_datasource.dart';
 import 'package:frp_gui_client/presentation/providers/config_provider.dart';
 import 'package:frp_gui_client/presentation/providers/log_provider.dart';
+import 'package:frp_gui_client/presentation/providers/reconnect_provider.dart';
 import 'package:window_manager/window_manager.dart';
 
 void main() async {
@@ -40,9 +41,11 @@ void main() async {
       ],
     );
 
-    // 日志仓储必须随应用启动创建：它是懒加载的，而 frpc 的输出流
-    // 不缓存历史，晚创建会永久丢失创建前的所有进程日志
+    // 日志仓储、自动重连服务必须随应用启动创建：它们都是懒加载的，
+    // 而 frpc 的输出流/状态流不缓存历史，晚创建会丢失事件
+    // （日志永久丢失 / 断开后不触发重连）
     container.read(logRepositoryProvider);
+    container.read(autoReconnectProvider);
 
     runApp(
       UncontrolledProviderScope(

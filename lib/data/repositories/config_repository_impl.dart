@@ -120,4 +120,15 @@ class ConfigRepositoryImpl implements ConfigRepository {
       throw StorageException('监听配置变化失败', cause: e);
     }
   }
+
+  @override
+  Future<void> clearAll() async {
+    try {
+      await _datasource.clearAll();
+    } on AppException {
+      rethrow;
+    } catch (e) {
+      throw StorageException('清除配置失败', cause: e);
+    }
+  }
 }

@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:frp_gui_client/core/errors/app_exceptions.dart';
 import 'package:frp_gui_client/domain/entities/frp_config.dart';
 import 'package:frp_gui_client/domain/repositories/config_repository.dart';
 import 'package:frp_gui_client/data/repositories/config_repository_impl.dart';
@@ -58,8 +59,10 @@ class ConfigActions {
       await _repository.saveConfig(config);
       // 刷新列表
       _ref.invalidate(configListProvider);
+    } on AppException {
+      rethrow;
     } catch (e) {
-      throw Exception('添加配置失败: $e');
+      throw StorageException('添加配置失败', cause: e);
     }
   }
 
@@ -71,8 +74,10 @@ class ConfigActions {
       // 刷新列表
       _ref.invalidate(configListProvider);
       _ref.invalidate(activeConfigProvider);
+    } on AppException {
+      rethrow;
     } catch (e) {
-      throw Exception('更新配置失败: $e');
+      throw StorageException('更新配置失败', cause: e);
     }
   }
 
@@ -83,8 +88,10 @@ class ConfigActions {
       // 刷新列表
       _ref.invalidate(configListProvider);
       _ref.invalidate(activeConfigProvider);
+    } on AppException {
+      rethrow;
     } catch (e) {
-      throw Exception('删除配置失败: $e');
+      throw StorageException('删除配置失败', cause: e);
     }
   }
 
@@ -95,8 +102,10 @@ class ConfigActions {
       // 刷新激活配置
       _ref.invalidate(activeConfigProvider);
       _ref.invalidate(configListProvider);
+    } on AppException {
+      rethrow;
     } catch (e) {
-      throw Exception('设置激活配置失败: $e');
+      throw StorageException('设置激活配置失败', cause: e);
     }
   }
 
@@ -104,8 +113,10 @@ class ConfigActions {
   Future<FrpConfig?> getConfig(String id) async {
     try {
       return await _repository.getConfigById(id);
+    } on AppException {
+      rethrow;
     } catch (e) {
-      throw Exception('获取配置失败: $e');
+      throw StorageException('获取配置失败', cause: e);
     }
   }
 }

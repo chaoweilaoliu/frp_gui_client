@@ -96,6 +96,13 @@ class LogRepositoryImpl implements LogRepository {
     }
   }
 
+  @override
+  void addSystem(String message) {
+    _addLog(
+      LogEntry(timestamp: DateTime.now(), level: LogLevel.info, message: message),
+    );
+  }
+
   /// 释放资源
   Future<void> dispose() async {
     await _outputSubscription?.cancel();
